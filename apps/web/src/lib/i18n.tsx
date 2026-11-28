@@ -317,13 +317,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
     root.lang = lang;
     root.dir = dir;
-    root.dataset.language = lang;
-    root.dataset.direction = dir;
+    root.dataset["language"] = lang;
+    root.dataset["direction"] = dir;
 
     document.body.lang = lang;
     document.body.dir = dir;
-    document.body.dataset.language = lang;
-    document.body.dataset.direction = dir;
+    document.body.dataset["language"] = lang;
+    document.body.dataset["direction"] = dir;
   }, [lang, dir]);
 
   const setLang = useCallback((nextLanguage: Lang) => {

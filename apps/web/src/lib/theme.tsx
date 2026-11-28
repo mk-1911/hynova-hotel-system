@@ -32,7 +32,7 @@ function applyTheme(theme: Theme) {
   const root = document.documentElement;
 
   root.classList.toggle("dark", theme === "dark");
-  root.dataset.theme = theme;
+  root.dataset["theme"] = theme;
   root.style.colorScheme = theme;
 }
 

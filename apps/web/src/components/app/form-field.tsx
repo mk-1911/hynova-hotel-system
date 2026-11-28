@@ -8,8 +8,10 @@ import { useI18n } from "@/lib/i18n";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
-  error?: string;
-  hint?: string;
+  // `| undefined` is explicit so callers can pass `errors.x?.message` under
+  // exactOptionalPropertyTypes.
+  error?: string | undefined;
+  hint?: string | undefined;
 };
 
 export const Field = forwardRef<HTMLInputElement, FieldProps>(

@@ -291,7 +291,7 @@ function ProfilePage() {
               <div className="flex flex-col items-center p-7 text-center">
                 <Avatar className="h-24 w-24 ring-4 ring-gold/30">
                   <AvatarImage
-                    src={user.avatarUrl}
+                    src={user.avatarUrl ?? undefined}
                     alt="Profile photo"
                     crossOrigin="use-credentials"
                   />

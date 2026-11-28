@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Search as SearchIcon, User, CalendarCheck, BedDouble, Compass } from "lucide-react";
+import { Search as SearchIcon, User, CalendarCheck, BedDouble, Compass, Receipt } from "lucide-react";
 import { PageHeader, Panel } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/empty-state";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { pageHead } from "@/lib/head";
 import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/_app/search")({ head: pageHead("Search", "Search guests, reservations, rooms and tours."), component: Page });
-const icons = { guest: User, reservation: CalendarCheck, room: BedDouble, tour: Compass };
+const icons = { guest: User, reservation: CalendarCheck, room: BedDouble, tour: Compass, finance: Receipt };
 
 function Page() {
   const [q, setQ] = useState("");

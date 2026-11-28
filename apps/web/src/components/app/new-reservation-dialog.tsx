@@ -42,13 +42,13 @@ export function NewReservationDialog({ trigger }: { trigger?: React.ReactNode })
     queryFn: () => roomService.availability(checkIn, checkOut),
     enabled: open && !!checkIn && !!checkOut && checkOut > checkIn,
   });
-  const availableRooms = (availability.data ?? []).filter((room: any) => room.is_available && room.room_type_id === selectedType);
+  const availableRooms = (availability.data ?? []).filter((room) => room.is_available && room.room_type_id === selectedType);
 
   const onSubmit = handleSubmit(async (data) => {
     setServerError(null);
     try {
       if (!user?.hotelId) throw new ApiError(400, "No hotel is selected for this account.");
-      const room = availableRooms.find((candidate: any) => Number(candidate.capacity) >= data.adults);
+      const room = availableRooms.find((candidate) => Number(candidate.capacity) >= data.adults);
       if (!room) throw new ApiError(409, "No available room of this type can accommodate the selected guests for these dates.");
       const existing = (guests.data ?? []).find((guest) => guest.email.toLowerCase() === data.email.toLowerCase());
       const customer = existing ? { id: existing.id } : await guestService.createOrFind({ full_name: data.guest, email: data.email, phone: data.phone });

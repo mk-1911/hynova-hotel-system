@@ -187,9 +187,6 @@ const ARABIC_UI: Record<string, string> = {
   Method: "طريقة الدفع",
   Category: "الفئة",
   "Operational and financial reporting.": "التقارير التشغيلية والمالية.",
-  "Daily room revenue": "إيرادات الغرف اليومية",
-  "Daily occupancy": "الإشغال اليومي",
-  "Export occupancy CSV": "تصدير بيانات الإشغال CSV",
   "There is no occupancy data to export": "لا توجد بيانات إشغال لتصديرها",
   "Income this month": "الإيرادات هذا الشهر",
   "Expenses this month": "المصروفات هذا الشهر",
@@ -204,8 +201,6 @@ const ARABIC_UI: Record<string, string> = {
   "Selected reporting period": "الفترة المحددة للتقارير",
   "active inventory items": "أصناف مخزون نشطة",
   Reservations: "الحجوزات",
-  Arrivals: "القادمون",
-  Departures: "المغادرون",
   "Active guests": "النزلاء النشطون",
 
   // Inventory and warehouses
@@ -551,8 +546,8 @@ export function LocalizedTree({ lang, children }: { lang: "en" | "ar"; children:
       }
     }
 
-    if (props.children !== undefined) {
-      nextProps.children = walk(props.children as ReactNode);
+    if (props["children"] !== undefined) {
+      nextProps["children"] = walk(props["children"] as ReactNode);
     }
 
     return cloneElement(node as ReactElement<Record<string, unknown>>, nextProps);
