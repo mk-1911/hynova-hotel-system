@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -143,7 +144,7 @@ export function NewGuestDialog() {
       });
 
       await queryClient.invalidateQueries({
-        queryKey: ["guests"],
+        queryKey: queryKeys.guests.all,
       });
 
       toast.success("Guest created successfully.");
@@ -244,7 +245,7 @@ export function NewRoomTypeDialog() {
       });
 
       await queryClient.invalidateQueries({
-        queryKey: ["room-types"],
+        queryKey: queryKeys.roomTypes.all,
       });
 
       toast.success("Room type created successfully.");
@@ -308,8 +309,8 @@ export function NewRoomDialog() {
   const { user } = useSession();
 
   const types = useQuery({
-    queryKey: ["room-types", user?.hotelId],
-    queryFn: roomService.types,
+    queryKey: queryKeys.roomTypes.forHotel(user?.hotelId),
+    queryFn: () => roomService.types(),
     enabled: open && Boolean(user?.hotelId),
   });
 
@@ -356,7 +357,7 @@ export function NewRoomDialog() {
       });
 
       await queryClient.invalidateQueries({
-        queryKey: ["rooms"],
+        queryKey: queryKeys.rooms.all,
       });
 
       toast.success("Room created successfully.");
@@ -498,7 +499,7 @@ export function NewInventoryItemDialog() {
       });
 
       await queryClient.invalidateQueries({
-        queryKey: ["inventory"],
+        queryKey: queryKeys.inventory.all,
       });
 
       toast.success("Inventory item created successfully.");
@@ -657,10 +658,10 @@ export function NewTransactionDialog() {
 
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["transactions"],
+          queryKey: queryKeys.transactions.all,
         }),
         queryClient.invalidateQueries({
-          queryKey: ["dashboard"],
+          queryKey: queryKeys.dashboard.all,
         }),
       ]);
 
@@ -792,7 +793,7 @@ export function StockMovementDialog({ item }: { item: InventoryItem }) {
       });
 
       await queryClient.invalidateQueries({
-        queryKey: ["inventory"],
+        queryKey: queryKeys.inventory.all,
       });
 
       toast.success("Stock movement recorded successfully.");
@@ -950,10 +951,10 @@ export function RoomStatusDialog({
 
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["rooms"],
+          queryKey: queryKeys.rooms.all,
         }),
         queryClient.invalidateQueries({
-          queryKey: ["dashboard"],
+          queryKey: queryKeys.dashboard.all,
         }),
       ]);
 

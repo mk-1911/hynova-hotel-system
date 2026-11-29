@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -78,12 +79,12 @@ function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
   const { data: overview, isLoading: overviewLoading } = useQuery({
-    queryKey: ["reports-overview", user?.hotelId],
-    queryFn: reportsService.overview,
+    queryKey: queryKeys.reportsOverview.forHotel(user?.hotelId),
+    queryFn: () => reportsService.overview(),
   });
   const { data: occupancy = [], isLoading: occupancyLoading } = useQuery({
-    queryKey: ["reports-occupancy", user?.hotelId],
-    queryFn: reportsService.occupancy,
+    queryKey: queryKeys.reportsOccupancy.forHotel(user?.hotelId),
+    queryFn: () => reportsService.occupancy(),
   });
   return (
     <LocalizedTree lang={lang}>

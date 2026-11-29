@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Warehouse, Plus, Boxes } from "lucide-react";
@@ -74,17 +75,17 @@ export function WarehousePanel() {
   const canManage = user?.permissionCodes?.includes("inventory.manage") ?? false;
 
   const { data: products = [] } = useQuery({
-    queryKey: ["warehouse-products"],
-    queryFn: inventoryService.products,
+    queryKey: queryKeys.warehouseProducts.all,
+    queryFn: () => inventoryService.products(),
   });
 
   const { data: warehouses = [], isLoading } = useQuery({
-    queryKey: ["warehouses", user?.organizationId, branchId],
-    queryFn: inventoryService.warehouses,
+    queryKey: queryKeys.warehouses.forScope(user?.organizationId, branchId),
+    queryFn: () => inventoryService.warehouses(),
   });
 
   const { data: stock = [], isLoading: stockLoading } = useQuery({
-    queryKey: ["warehouse-stock", selected],
+    queryKey: queryKeys.warehouseStock.forWarehouse(selected),
     queryFn: () => inventoryService.warehouseStock(selected!),
     enabled: Boolean(selected),
   });
@@ -99,7 +100,7 @@ export function WarehousePanel() {
     onSuccess: async () => {
       setName("");
       setLocation("");
-      await qc.invalidateQueries({ queryKey: ["warehouses"] });
+      await qc.invalidateQueries({ queryKey: queryKeys.warehouses.all });
       toast.success(tx("Warehouse created"));
     },
     onError: (error) =>
@@ -121,7 +122,7 @@ export function WarehousePanel() {
         unit: "unit",
         minimum_stock: "0",
       });
-      await qc.invalidateQueries({ queryKey: ["warehouse-products"] });
+      await qc.invalidateQueries({ queryKey: queryKeys.warehouseProducts.all });
       toast.success(tx("Product created"));
     },
     onError: (error) =>
@@ -141,7 +142,7 @@ export function WarehousePanel() {
         quantity: "1",
       }));
       await qc.invalidateQueries({
-        queryKey: ["warehouse-stock", selected],
+        queryKey: queryKeys.warehouseStock.forWarehouse(selected),
       });
       toast.success(tx("Stock movement recorded"));
     },

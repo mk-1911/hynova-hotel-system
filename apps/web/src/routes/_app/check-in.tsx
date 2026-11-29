@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -33,8 +34,8 @@ function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
   const { data = [], isLoading } = useQuery({
-    queryKey: ["reservations", user?.hotelId],
-    queryFn: reservationService.list,
+    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
+    queryFn: () => reservationService.list(),
   });
   const queryClient = useQueryClient();
   const [done, setDone] = useState<string[]>([]);
@@ -50,9 +51,9 @@ function Page() {
       else await reservationService.checkOut(r.id);
       setDone((d) => [...d, r.id]);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["reservations"] }),
-        queryClient.invalidateQueries({ queryKey: ["rooms"] }),
-        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.rooms.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
       ]);
       toast.success(
         kind === "in"

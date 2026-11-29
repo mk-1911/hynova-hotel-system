@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -49,13 +50,13 @@ export function StaffInvitations() {
   const [saving, setSaving] = useState(false);
 
   const { data: invitations = [], isLoading } = useQuery({
-    queryKey: ["staff-invitations"],
-    queryFn: staffService.invitations,
+    queryKey: queryKeys.staffInvitations.all,
+    queryFn: () => staffService.invitations(),
   });
 
   const { data: members = [], isLoading: membersLoading } = useQuery({
-    queryKey: ["staff-members"],
-    queryFn: staffService.members,
+    queryKey: queryKeys.staffMembers.all,
+    queryFn: () => staffService.members(),
   });
 
   const branchId =
@@ -79,7 +80,7 @@ export function StaffInvitations() {
       setEmail("");
 
       await qc.invalidateQueries({
-        queryKey: ["staff-invitations"],
+        queryKey: queryKeys.staffInvitations.all,
       });
 
       toast.success(tx("Invitation sent by email"));
@@ -95,7 +96,7 @@ export function StaffInvitations() {
       await staffService.updateMemberRole(member.membership_id, nextRole);
 
       await qc.invalidateQueries({
-        queryKey: ["staff-members"],
+        queryKey: queryKeys.staffMembers.all,
       });
 
       toast.success(tx("Staff role updated"));

@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Package, Plus } from "lucide-react";
@@ -81,8 +82,8 @@ function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
   const { data, isLoading } = useQuery({
-    queryKey: ["inventory", user?.hotelId],
-    queryFn: inventoryService.list,
+    queryKey: queryKeys.inventory.forHotel(user?.hotelId),
+    queryFn: () => inventoryService.list(),
   });
   const lowCount = (data ?? []).filter(low).length;
   const value = (data ?? []).reduce((a, i) => a + i.stock * i.unitCost, 0);

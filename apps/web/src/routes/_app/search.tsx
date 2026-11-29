@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -33,7 +34,7 @@ function Page() {
   const [q, setQ] = useState("");
   const { user } = useSession();
   const { data = [], isFetching } = useQuery({
-    queryKey: ["search", user?.hotelId, q],
+    queryKey: queryKeys.search.forQuery(user?.hotelId, q),
     queryFn: () => searchService.search(q),
     enabled: q.trim().length > 0,
   });

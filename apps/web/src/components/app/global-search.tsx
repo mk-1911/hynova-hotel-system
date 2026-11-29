@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -66,7 +67,7 @@ export function GlobalSearch() {
     isError,
     error,
   } = useQuery({
-    queryKey: ["search", debouncedQuery],
+    queryKey: queryKeys.search.forTerm(debouncedQuery),
     queryFn: () => searchService.search(debouncedQuery),
     enabled: open && debouncedQuery.length > 0,
     staleTime: 15_000,

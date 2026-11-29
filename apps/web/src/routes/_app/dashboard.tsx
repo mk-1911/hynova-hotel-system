@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -72,16 +73,16 @@ function ManagerDashboard() {
   const { t } = useI18n();
   const { user } = useSession();
   const { data: s, isLoading } = useQuery({
-    queryKey: ["dashboard", user?.hotelId],
-    queryFn: dashboardService.summary,
+    queryKey: queryKeys.dashboard.forHotel(user?.hotelId),
+    queryFn: () => dashboardService.summary(),
   });
   const { data: res, isLoading: rl } = useQuery({
-    queryKey: ["reservations", user?.hotelId],
-    queryFn: reservationService.list,
+    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
+    queryFn: () => reservationService.list(),
   });
   const { data: act } = useQuery({
-    queryKey: ["activity", user?.hotelId],
-    queryFn: dashboardService.activity,
+    queryKey: queryKeys.activity.forHotel(user?.hotelId),
+    queryFn: () => dashboardService.activity(),
   });
   return (
     <>
@@ -307,12 +308,12 @@ function ReceptionDashboard() {
   const { t } = useI18n();
   const { user } = useSession();
   const { data: res = [], isLoading } = useQuery({
-    queryKey: ["reservations", user?.hotelId],
-    queryFn: reservationService.list,
+    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
+    queryFn: () => reservationService.list(),
   });
   const { data: rooms = [] } = useQuery({
-    queryKey: ["rooms", user?.hotelId],
-    queryFn: roomService.list,
+    queryKey: queryKeys.rooms.forHotel(user?.hotelId),
+    queryFn: () => roomService.list(),
   });
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;

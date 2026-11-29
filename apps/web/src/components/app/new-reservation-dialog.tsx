@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { useState } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -68,17 +69,17 @@ export function NewReservationDialog({ trigger }: { trigger?: React.ReactNode })
   const checkOut = useWatch({ control, name: "checkOut" });
   const selectedType = useWatch({ control, name: "roomType" });
   const types = useQuery({
-    queryKey: ["room-types", user?.hotelId],
-    queryFn: roomService.types,
+    queryKey: queryKeys.roomTypes.forHotel(user?.hotelId),
+    queryFn: () => roomService.types(),
     enabled: open,
   });
   const guests = useQuery({
-    queryKey: ["guests", user?.hotelId],
-    queryFn: guestService.list,
+    queryKey: queryKeys.guests.forHotel(user?.hotelId),
+    queryFn: () => guestService.list(),
     enabled: open,
   });
   const availability = useQuery({
-    queryKey: ["availability", user?.hotelId, checkIn, checkOut],
+    queryKey: queryKeys.availability.forHotel(user?.hotelId, checkIn, checkOut),
     queryFn: () => roomService.availability(checkIn, checkOut),
     enabled: open && !!checkIn && !!checkOut && checkOut > checkIn,
   });
@@ -121,10 +122,10 @@ export function NewReservationDialog({ trigger }: { trigger?: React.ReactNode })
         ],
       });
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["reservations"] }),
-        queryClient.invalidateQueries({ queryKey: ["rooms"] }),
-        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
-        queryClient.invalidateQueries({ queryKey: ["guests"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.rooms.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.guests.all }),
       ]);
       toast.success("Reservation created", {
         description: `${data.guest} · ${room.room_number} · ${data.checkIn} → ${data.checkOut}`,

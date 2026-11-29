@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -60,12 +61,12 @@ function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
   const { data, isLoading } = useQuery({
-    queryKey: ["transactions", user?.hotelId],
-    queryFn: financeService.transactions,
+    queryKey: queryKeys.transactions.forHotel(user?.hotelId),
+    queryFn: () => financeService.transactions(),
   });
   const { data: summary, isLoading: summaryLoading } = useQuery({
-    queryKey: ["finance-summary", user?.hotelId],
-    queryFn: financeService.summary,
+    queryKey: queryKeys.financeSummary.forHotel(user?.hotelId),
+    queryFn: () => financeService.summary(),
   });
   const income = Number(summary?.total_income ?? 0);
   const expense = Number(summary?.total_expenses ?? 0);

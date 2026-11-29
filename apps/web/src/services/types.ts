@@ -167,3 +167,121 @@ export type DashboardSummary = {
   revenueSeries: { label: string; revenue: number; target: number }[];
   occupancySeries: { label: string; occupancy: number }[];
 };
+
+/* ---------------------------------------------------------------------------
+ * Backend-aligned records. These mirror the FastAPI/Pydantic schemas and are
+ * used for detail views and mutations. List views keep the lighter UI types
+ * above.
+ * ------------------------------------------------------------------------- */
+
+export type ReservationApiStatus =
+  "Pending" | "Confirmed" | "Checked_In" | "Checked_Out" | "Cancelled" | "No_Show";
+
+export type ReservationRoomLine = {
+  id: string;
+  reservation_id: string;
+  room_id: string;
+  hotel_id: string;
+  room_number: string | null;
+  room_type_name: string | null;
+  room_status: string | null;
+  nightly_rate: number | string;
+  adults_count: number;
+  children_count: number;
+  created_at: string;
+};
+
+export type ReservationRecord = {
+  id: string;
+  organization_id: string;
+  hotel_id: string;
+  customer_id: string;
+  booking_number: string;
+  booking_date: string;
+  check_in: string;
+  check_out: string;
+  status: ReservationApiStatus;
+  created_by_id: string;
+  actual_check_in_at: string | null;
+  actual_check_out_at: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ReservationDetail = ReservationRecord & {
+  customer_name: string | null;
+  customer_phone: string | null;
+  customer_email: string | null;
+  rooms: ReservationRoomLine[];
+};
+
+export type RoomRackRoom = {
+  id: string;
+  hotel_id: string;
+  room_type_id: string;
+  room_number: string;
+  floor_number: number;
+  status: string;
+  room_type_name: string;
+  room_capacity: number;
+  base_rate: number | string;
+};
+
+export type RoomRackReservation = {
+  id: string;
+  booking_number: string;
+  customer_id: string;
+  customer_name: string;
+  customer_phone: string | null;
+  check_in: string;
+  check_out: string;
+  status: ReservationApiStatus;
+  room_id: string;
+  room_number: string;
+};
+
+export type RoomRack = {
+  rooms: RoomRackRoom[];
+  reservations: RoomRackReservation[];
+};
+
+export type CustomerRecord = {
+  id: string;
+  organization_id: string;
+  full_name: string;
+  email: string | null;
+  phone: string;
+  nationality: string | null;
+  passport_number: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  stays: number;
+  last_stay: string | null;
+  lifetime_spend: number | string;
+};
+
+export type RoomRecord = {
+  id: string;
+  hotel_id: string;
+  room_type_id: string;
+  room_number: string;
+  floor_number: number;
+  status: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RoomTypeRecord = {
+  id: string;
+  hotel_id: string;
+  name: string;
+  capacity: number;
+  base_rate: number | string;
+  description: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};

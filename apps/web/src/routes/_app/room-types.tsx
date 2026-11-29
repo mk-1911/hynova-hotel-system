@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Users } from "lucide-react";
@@ -23,12 +24,12 @@ export const Route = createFileRoute("/_app/room-types")({
 function Page() {
   const { user } = useSession();
   const { data, isLoading } = useQuery({
-    queryKey: ["room-types", user?.hotelId],
-    queryFn: roomService.types,
+    queryKey: queryKeys.roomTypes.forHotel(user?.hotelId),
+    queryFn: () => roomService.types(),
   });
   const { data: rooms = [] } = useQuery({
-    queryKey: ["rooms", user?.hotelId],
-    queryFn: roomService.list,
+    queryKey: queryKeys.rooms.forHotel(user?.hotelId),
+    queryFn: () => roomService.list(),
   });
   return (
     <>

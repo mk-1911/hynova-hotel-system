@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Crown } from "lucide-react";
@@ -82,8 +83,8 @@ function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
   const { data, isLoading } = useQuery({
-    queryKey: ["guests", user?.hotelId],
-    queryFn: guestService.list,
+    queryKey: queryKeys.guests.forHotel(user?.hotelId),
+    queryFn: () => guestService.list(),
   });
   const countries = [...new Set((data ?? []).map((g) => g.country))].sort();
   return (

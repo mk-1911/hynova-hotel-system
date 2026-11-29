@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -35,15 +36,15 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const [markingAll, setMarkingAll] = useState(false);
 
   const { data: list = [] } = useQuery({
-    queryKey: ["notifications", user?.hotelId],
-    queryFn: notificationService.list,
+    queryKey: queryKeys.notifications.forHotel(user?.hotelId),
+    queryFn: () => notificationService.list(),
     refetchInterval: 60_000,
     enabled: Boolean(user),
   });
 
   const { data: unreadData } = useQuery({
-    queryKey: ["notifications-unread-count", user?.organizationId],
-    queryFn: notificationService.unreadCount,
+    queryKey: queryKeys.notificationsUnread.forOrganization(user?.organizationId),
+    queryFn: () => notificationService.unreadCount(),
     refetchInterval: 60_000,
     enabled: Boolean(user),
   });
@@ -73,10 +74,10 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       await notificationService.markAllRead();
       setReadIds(items.map((item) => item.id));
       await queryClient.invalidateQueries({
-        queryKey: ["notifications-unread-count"],
+        queryKey: queryKeys.notificationsUnread.all,
       });
       await queryClient.invalidateQueries({
-        queryKey: ["notifications", user.hotelId],
+        queryKey: queryKeys.notifications.forHotel(user.hotelId),
       });
     } finally {
       setMarkingAll(false);
@@ -92,7 +93,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
         );
 
         await queryClient.invalidateQueries({
-          queryKey: ["notifications-unread-count"],
+          queryKey: queryKeys.notificationsUnread.all,
         });
       } catch {
         return;

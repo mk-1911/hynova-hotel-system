@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSession } from "@/lib/session";
 import { hasPermissionCode } from "@/lib/navigation";
@@ -90,8 +91,8 @@ function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
   const { data, isLoading } = useQuery({
-    queryKey: ["reservations", user?.hotelId],
-    queryFn: reservationService.list,
+    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
+    queryFn: () => reservationService.list(),
   });
   return (
     <LocalizedTree lang={lang}>

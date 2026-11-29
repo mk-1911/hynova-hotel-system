@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -37,8 +38,8 @@ function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
   const { data = [], isLoading } = useQuery({
-    queryKey: ["rooms", user?.hotelId],
-    queryFn: roomService.list,
+    queryKey: queryKeys.rooms.forHotel(user?.hotelId),
+    queryFn: () => roomService.list(),
   });
   const [filter, setFilter] = useState<RoomStatus | "all">("all");
   const floors = [...new Set(data.map((room) => room.floor))].sort((a, b) => a - b);

@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -23,8 +24,8 @@ function Page() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({
-    queryKey: ["notifications", user?.hotelId],
-    queryFn: notificationService.list,
+    queryKey: queryKeys.notifications.forHotel(user?.hotelId),
+    queryFn: () => notificationService.list(),
   });
   const [tab, setTab] = useState("all");
   const [read, setRead] = useState<string[]>([]);
@@ -44,7 +45,7 @@ function Page() {
               try {
                 await notificationService.markAllRead();
                 setRead(data.map((d) => d.id));
-                await qc.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+                await qc.invalidateQueries({ queryKey: queryKeys.notificationsUnread.all });
               } catch {
                 /* keep unread state if persistence fails */
               }
@@ -89,7 +90,9 @@ function Page() {
                         try {
                           await notificationService.markRead(n.id);
                           setRead((r) => [...r, n.id]);
-                          await qc.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+                          await qc.invalidateQueries({
+                            queryKey: queryKeys.notificationsUnread.all,
+                          });
                         } catch {
                           return;
                         }

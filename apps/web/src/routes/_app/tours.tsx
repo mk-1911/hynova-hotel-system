@@ -1,3 +1,4 @@
+import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -104,7 +105,7 @@ function DepartureManagementAction({ departure }: { departure: TourDeparture }) 
               capacity: Number(capacity),
               price_per_person: Number(price),
             });
-            await qc.invalidateQueries({ queryKey: ["tour-departures"] });
+            await qc.invalidateQueries({ queryKey: queryKeys.tourDepartures.all });
           } catch (error) {
             window.alert(error instanceof Error ? error.message : "Could not update departure");
           } finally {
@@ -156,7 +157,7 @@ function BookingStatusAction({ booking }: { booking: TourBooking }) {
             setBusy(true);
             try {
               await tourService.updateBookingStatus(booking.id, next);
-              await qc.invalidateQueries({ queryKey: ["tour-bookings"] });
+              await qc.invalidateQueries({ queryKey: queryKeys.tourBookings.all });
             } catch (error) {
               window.alert(error instanceof Error ? error.message : "Could not update booking");
             } finally {
@@ -178,7 +179,7 @@ function BookingStatusAction({ booking }: { booking: TourBooking }) {
             setBusy(true);
             try {
               await tourService.updateBooking(booking.id, { persons_count: persons });
-              await qc.invalidateQueries({ queryKey: ["tour-bookings"] });
+              await qc.invalidateQueries({ queryKey: queryKeys.tourBookings.all });
             } catch (error) {
               window.alert(error instanceof Error ? error.message : "Could not update booking");
             } finally {
@@ -230,15 +231,28 @@ function Page() {
   const [saving, setSaving] = useState(false);
   const refresh = async () => {
     await Promise.all([
-      qc.invalidateQueries({ queryKey: ["tour-packages"] }),
-      qc.invalidateQueries({ queryKey: ["tour-departures"] }),
-      qc.invalidateQueries({ queryKey: ["tour-bookings"] }),
+      qc.invalidateQueries({ queryKey: queryKeys.tourPackages.all }),
+      qc.invalidateQueries({ queryKey: queryKeys.tourDepartures.all }),
+      qc.invalidateQueries({ queryKey: queryKeys.tourBookings.all }),
     ]);
   };
-  const pk = useQuery({ queryKey: ["tour-packages"], queryFn: tourService.packages });
-  const dp = useQuery({ queryKey: ["tour-departures"], queryFn: tourService.departures });
-  const bk = useQuery({ queryKey: ["tour-bookings"], queryFn: tourService.bookings });
-  const guests = useQuery({ queryKey: ["guests"], queryFn: guestService.list, enabled: canManage });
+  const pk = useQuery({
+    queryKey: queryKeys.tourPackages.all,
+    queryFn: () => tourService.packages(),
+  });
+  const dp = useQuery({
+    queryKey: queryKeys.tourDepartures.all,
+    queryFn: () => tourService.departures(),
+  });
+  const bk = useQuery({
+    queryKey: queryKeys.tourBookings.all,
+    queryFn: () => tourService.bookings(),
+  });
+  const guests = useQuery({
+    queryKey: queryKeys.guests.all,
+    queryFn: () => guestService.list(),
+    enabled: canManage,
+  });
   return (
     <LocalizedTree lang={lang}>
       <>
