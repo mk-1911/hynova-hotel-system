@@ -56,6 +56,8 @@ export const queryKeys = {
   inventory: {
     all: ["inventory"] as const,
     forHotel: (hotelId: Id) => ["inventory", hotelId] as const,
+    lowStock: (hotelId: Id) => ["inventory", "low-stock", hotelId] as const,
+    categories: (hotelId: Id) => ["inventory", "categories", hotelId] as const,
   },
   reportsOverview: {
     all: ["reports-overview"] as const,

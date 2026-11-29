@@ -962,6 +962,8 @@ export const inventoryService = {
       unitCost: Number(row.unit_cost ?? 0),
     }));
   },
+  categories: () => http<Array<{ id: string; name: string }>>(hotelPath("/inventory/categories")),
+  lowStock: () => http<InventoryRow[]>(hotelPath("/inventory/low-stock")),
   create: (payload: {
     name: string;
     sku?: string | undefined;

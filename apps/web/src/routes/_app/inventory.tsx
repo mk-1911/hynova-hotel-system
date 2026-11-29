@@ -80,21 +80,31 @@ const columns: Column<InventoryItem>[] = [
 
 function Page() {
   const { user } = useSession();
-  const { lang } = useI18n();
+  const { lang, t, tx } = useI18n();
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.inventory.forHotel(user?.hotelId),
     queryFn: () => inventoryService.list(),
   });
-  const lowCount = (data ?? []).filter(low).length;
+  const { data: lowItems = [] } = useQuery({
+    queryKey: queryKeys.inventory.lowStock(user?.hotelId),
+    queryFn: () => inventoryService.lowStock(),
+  });
+  const { data: categories = [] } = useQuery({
+    queryKey: queryKeys.inventory.categories(user?.hotelId),
+    queryFn: () => inventoryService.categories(),
+  });
+  const lowCount = lowItems.filter(
+    (row) => Number(row.quantity) <= Number(row.minimum_quantity),
+  ).length;
   const value = (data ?? []).reduce((a, i) => a + i.stock * i.unitCost, 0);
-  const cats = [...new Set((data ?? []).map((i) => i.category))];
+  const cats = categories.map((category) => category.name);
   return (
     <LocalizedTree lang={lang}>
       <>
         <PageHeader
-          eyebrow="Operations"
-          title="Inventory"
-          description="Linen, amenities, minibar and maintenance stock with reorder alerts."
+          eyebrow={t("operations")}
+          title={t("inventory")}
+          description={t("inventoryDescription")}
           actions={
             user && hasPermissionCode(user, "inventory.manage") ? (
               <NewInventoryItemDialog />
@@ -103,19 +113,24 @@ function Page() {
         />
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           <StatCard
-            label="Tracked items"
+            label={t("trackedItems")}
             value={String(data?.length ?? 0)}
             icon={Package}
             loading={isLoading}
           />
           <StatCard
             accent
-            label="Below reorder level"
+            label={t("belowReorderLevel")}
             value={String(lowCount)}
             icon={AlertTriangle}
             loading={isLoading}
           />
-          <StatCard label="Stock value" value={money(value)} icon={Package} loading={isLoading} />
+          <StatCard
+            label={t("stockValue")}
+            value={money(value)}
+            icon={Package}
+            loading={isLoading}
+          />
         </div>
         <div className="mb-6">
           <WarehousePanel />
@@ -126,7 +141,7 @@ function Page() {
           columns={columns}
           rowKey={(i) => i.id}
           searchText={(i) => `${i.name} ${i.sku}`}
-          searchPlaceholder="Search item or SKU…"
+          searchPlaceholder={tx("Search item or SKU")}
           filters={[
             {
               key: "cat",
