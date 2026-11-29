@@ -1058,6 +1058,12 @@ export const reportsService = {
     >(hotelPath(`/reports/occupancy${reportPeriodQuery(period)}`)),
   reservations: (period: ReportPeriod = {}) =>
     http<unknown[]>(hotelPath(`/reports/reservations${reportPeriodQuery(period)}`)),
+  rooms: (period: ReportPeriod = {}) =>
+    http<unknown[]>(hotelPath(`/reports/rooms${reportPeriodQuery(period)}`)),
+  guests: (period: ReportPeriod = {}) =>
+    http<unknown[]>(hotelPath(`/reports/guests${reportPeriodQuery(period)}`)),
+  inventory: (period: ReportPeriod = {}) =>
+    http<unknown[]>(hotelPath(`/reports/inventory${reportPeriodQuery(period)}`)),
 };
 export const hotelSettingsService = {
   get: async () => {

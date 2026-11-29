@@ -50,9 +50,10 @@ function exportOccupancy(
     occupancy_rate: number;
     room_revenue: number;
   }>,
+  message: string,
 ) {
   if (!rows.length) {
-    toast.error("There is no occupancy data to export");
+    toast.error(message);
     return;
   }
   const csv = [
@@ -77,7 +78,7 @@ function exportOccupancy(
 
 function Page() {
   const { user } = useSession();
-  const { lang } = useI18n();
+  const { lang, t, tx } = useI18n();
   const { data: overview, isLoading: overviewLoading } = useQuery({
     queryKey: queryKeys.reportsOverview.forHotel(user?.hotelId),
     queryFn: () => reportsService.overview(),
@@ -90,39 +91,42 @@ function Page() {
     <LocalizedTree lang={lang}>
       <>
         <PageHeader
-          eyebrow="Analytics"
+          eyebrow={t("analytics")}
           title="Reports"
-          description="Live operational and financial figures from the selected property."
+          description={t("reportsDescription")}
           actions={
-            <Button variant="outline" onClick={() => exportOccupancy(occupancy)}>
+            <Button
+              variant="outline"
+              onClick={() => exportOccupancy(occupancy, tx("noOccupancyData"))}
+            >
               <FileDown className="h-4 w-4" />
-              Export occupancy CSV
+              {t("exportOccupancyCsv")}
             </Button>
           }
         />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             accent
-            label="Income"
+            label={t("incomeThisMonth")}
             value={money(Number(overview?.total_income ?? 0))}
             hint={`${overview?.date_from ?? ""} to ${overview?.date_to ?? ""}`}
             icon={FileDown}
             loading={overviewLoading}
           />
           <StatCard
-            label="Expenses"
+            label={t("expensesThisMonth")}
             value={money(Number(overview?.total_expenses ?? 0))}
             icon={FileDown}
             loading={overviewLoading}
           />
           <StatCard
-            label="Net profit"
+            label={t("netProfit")}
             value={money(Number(overview?.net_profit ?? 0))}
             icon={FileDown}
             loading={overviewLoading}
           />
           <StatCard
-            label="Low-stock items"
+            label={t("lowStockItems")}
             value={String(overview?.low_stock_items ?? 0)}
             hint={`${overview?.inventory_items ?? 0} active inventory items`}
             icon={FileDown}
@@ -130,7 +134,7 @@ function Page() {
           />
         </div>
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <Panel title="Daily room revenue">
+          <Panel title={t("dailyRoomRevenue")}>
             <div className="h-64 p-4">
               {occupancyLoading ? (
                 <Skeleton className="h-full" />
@@ -166,7 +170,7 @@ function Page() {
               )}
             </div>
           </Panel>
-          <Panel title="Daily occupancy">
+          <Panel title={t("dailyOccupancy")}>
             <div className="h-64 p-4">
               {occupancyLoading ? (
                 <Skeleton className="h-full" />
@@ -205,26 +209,26 @@ function Page() {
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Reservations"
+            label={t("reservations")}
             value={String(overview?.total_reservations ?? 0)}
             hint="Selected reporting period"
             icon={FileDown}
             loading={overviewLoading}
           />
           <StatCard
-            label="Arrivals"
+            label={t("arrivals")}
             value={String(overview?.arrivals_count ?? 0)}
             icon={FileDown}
             loading={overviewLoading}
           />
           <StatCard
-            label="Departures"
+            label={t("departures")}
             value={String(overview?.departures_count ?? 0)}
             icon={FileDown}
             loading={overviewLoading}
           />
           <StatCard
-            label="Active guests"
+            label={t("activeGuests")}
             value={String(overview?.active_guests ?? 0)}
             icon={FileDown}
             loading={overviewLoading}
