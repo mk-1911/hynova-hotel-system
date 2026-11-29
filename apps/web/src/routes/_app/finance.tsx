@@ -59,7 +59,7 @@ const columns: Column<Transaction>[] = [
 
 function Page() {
   const { user } = useSession();
-  const { lang } = useI18n();
+  const { lang, t, tx } = useI18n();
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.transactions.forHotel(user?.hotelId),
     queryFn: () => financeService.transactions(),
@@ -82,7 +82,7 @@ function Page() {
         <PageHeader
           eyebrow="Management"
           title="Finance"
-          description="Cash flow, revenue streams and every transaction in one ledger."
+          description={t("financeDescription")}
           actions={
             user && hasPermissionCode(user, "accounting.manage") ? (
               <NewTransactionDialog />
@@ -92,34 +92,34 @@ function Page() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             accent
-            label="Income this month"
+            label={t("incomeThisMonth")}
             value={money(income)}
-            hint="Posted finance transactions"
+            hint={t("postedTransactions")}
             icon={DollarSign}
             loading={summaryLoading}
           />
           <StatCard
-            label="Expenses this month"
+            label={t("expensesThisMonth")}
             value={money(expense)}
-            hint="Posted finance transactions"
+            hint={t("postedTransactions")}
             icon={TrendingDown}
             loading={summaryLoading}
           />
           <StatCard
-            label="Net this month"
+            label={t("netThisMonth")}
             value={money(Number(summary?.net_profit ?? income - expense))}
             icon={Wallet}
             loading={summaryLoading}
           />
           <StatCard
-            label="Transactions"
+            label={t("transactions")}
             value={String(summary?.transaction_count ?? 0)}
-            hint="Current reporting period"
+            hint={t("postedTransactions")}
             icon={Receipt}
             loading={summaryLoading}
           />
         </div>
-        <Panel title="Recent transactions by category" className="my-6">
+        <Panel title={t("recentTransactionsByCategory")} className="my-6">
           <div className="h-64 p-4">
             <ResponsiveContainer>
               <BarChart data={byCat}>
@@ -158,7 +158,7 @@ function Page() {
           columns={columns}
           rowKey={(t) => t.id}
           searchText={(t) => `${t.description} ${t.category}`}
-          searchPlaceholder="Search transactions…"
+          searchPlaceholder={t("searchTransactions")}
           filters={[
             {
               key: "type",

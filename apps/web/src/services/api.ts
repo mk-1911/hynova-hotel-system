@@ -986,10 +986,13 @@ export const inventoryService = {
     }),
 };
 export const financeService = {
-  summary: () => {
+  summary: (period: ReportPeriod = {}) => {
     const now = new Date();
-    const dateTo = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const dateFrom = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+    const dateTo =
+      period.dateTo ??
+      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const dateFrom =
+      period.dateFrom ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
     return http<{
       date_from: string;
       date_to: string;
@@ -997,7 +1000,7 @@ export const financeService = {
       total_expenses: number;
       net_profit: number;
       transaction_count: number;
-    }>(`${hotelPath("/finance/summary")}?date_from=${dateFrom}&date_to=${dateTo}`);
+    }>(`${hotelPath("/finance/summary")}${buildQuery({ date_from: dateFrom, date_to: dateTo })}`);
   },
   transactions: async (params: TransactionListParams = {}): Promise<Transaction[]> => {
     if (USE_MOCKS) return mockOr("/finance/transactions", () => m.transactions);
