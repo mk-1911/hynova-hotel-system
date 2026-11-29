@@ -16,6 +16,12 @@ const tones: Record<string, string> = {
   ok: "bg-success/10 text-success ring-success/20",
   income: "bg-success/10 text-success ring-success/20",
   expense: "bg-muted text-muted-foreground ring-border",
+  issued: "bg-info/10 text-info ring-info/20",
+  paid: "bg-success/10 text-success ring-success/20",
+  partially_paid: "bg-warning/15 text-warning ring-warning/25",
+  draft: "bg-muted text-muted-foreground ring-border",
+  no_show: "bg-destructive/10 text-destructive ring-destructive/20",
+  voided: "bg-destructive/10 text-destructive ring-destructive/20",
 };
 const arabicStatuses: Record<string, string> = {
   confirmed: "مؤكد",
@@ -42,6 +48,11 @@ const arabicStatuses: Record<string, string> = {
   delayed: "متأخر",
   active: "نشط",
   inactive: "غير نشط",
+  issued: "صادرة",
+  paid: "مدفوعة",
+  partially_paid: "مدفوعة جزئياً",
+  draft: "مسودة",
+  voided: "ملغاة",
 };
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   const { lang } = useI18n();

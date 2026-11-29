@@ -1,4 +1,3 @@
-import { queryKeys } from "@/services/query-keys";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -8,7 +7,7 @@ import {
   CalendarCheck,
   BedDouble,
   Compass,
-  Receipt,
+  Wallet,
 } from "lucide-react";
 import { PageHeader, Panel } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/empty-state";
@@ -17,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { searchService } from "@/services/api";
 import { pageHead } from "@/lib/head";
 import { useSession } from "@/lib/session";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_app/search")({
   head: pageHead("Search", "Search guests, reservations, rooms and tours."),
@@ -27,14 +27,15 @@ const icons = {
   reservation: CalendarCheck,
   room: BedDouble,
   tour: Compass,
-  finance: Receipt,
+  finance: Wallet,
 };
 
 function Page() {
   const [q, setQ] = useState("");
   const { user } = useSession();
+  const { tx } = useI18n();
   const { data = [], isFetching } = useQuery({
-    queryKey: queryKeys.search.forQuery(user?.hotelId, q),
+    queryKey: ["search", user?.hotelId, q],
     queryFn: () => searchService.search(q),
     enabled: q.trim().length > 0,
   });
@@ -88,7 +89,7 @@ function Page() {
                         {r.subtitle}
                       </span>
                     </span>
-                    <span className="text-xs capitalize text-muted-foreground">{r.kind}</span>
+                    <span className="text-xs capitalize text-muted-foreground">{tx(r.kind)}</span>
                   </Link>
                 </li>
               );

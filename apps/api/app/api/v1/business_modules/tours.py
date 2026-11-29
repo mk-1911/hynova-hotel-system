@@ -76,13 +76,56 @@ def update_package(package_id: UUID, payload: PackageIn, tenant: Annotated[Tenan
     if not row: raise HTTPException(404,'Tour package not found')
     _commit(db); return dict(row)
 
-@router.get('/departures')
-def departures(tenant: Annotated[TenantContext, Depends(require_permission('tours.view'))], db: Annotated[Session, Depends(get_db)], date_from: date | None = None, date_to: date | None = None):
-    rows = _exec_safe(db, f"""SELECT d.*,p.name AS package_name,p.destination,
-      COALESCE((SELECT sum(b.persons_count) FROM {SCHEMA}.tour_bookings b WHERE b.tour_departure_id=d.id AND b.organization_id=d.organization_id AND b.status IN ('Pending','Confirmed')),0) AS booked
-      FROM {SCHEMA}.tour_departures d JOIN {SCHEMA}.tour_packages p ON p.id=d.tour_package_id AND p.organization_id=d.organization_id
-      WHERE d.organization_id=:org AND (:df IS NULL OR d.departure_date>=:df) AND (:dt IS NULL OR d.departure_date<=:dt) ORDER BY d.departure_date""", {'org':tenant.organization_id,'df':date_from,'dt':date_to}).mappings().all()
-    return [dict(r) for r in rows]
+@router.get("/departures")
+def departures(
+    tenant: Annotated[
+        TenantContext,
+        Depends(require_permission("tours.view")),
+    ],
+    db: Annotated[Session, Depends(get_db)],
+    date_from: date | None = None,
+    date_to: date | None = None,
+):
+    rows = _exec_safe(
+        db,
+        f"""
+        SELECT
+            d.*,
+            p.name AS package_name,
+            p.destination,
+            COALESCE(
+                (
+                    SELECT SUM(b.persons_count)
+                    FROM {SCHEMA}.tour_bookings b
+                    WHERE b.tour_departure_id = d.id
+                      AND b.organization_id = d.organization_id
+                      AND b.status IN ('Pending', 'Confirmed')
+                ),
+                0
+            ) AS booked
+        FROM {SCHEMA}.tour_departures d
+        JOIN {SCHEMA}.tour_packages p
+          ON p.id = d.tour_package_id
+         AND p.organization_id = d.organization_id
+        WHERE d.organization_id = :org
+          AND (
+              CAST(:df AS DATE) IS NULL
+              OR d.departure_date >= CAST(:df AS DATE)
+          )
+          AND (
+              CAST(:dt AS DATE) IS NULL
+              OR d.departure_date <= CAST(:dt AS DATE)
+          )
+        ORDER BY d.departure_date
+        """,
+        {
+            "org": tenant.organization_id,
+            "df": date_from,
+            "dt": date_to,
+        },
+    ).mappings().all()
+
+    return [dict(row) for row in rows]
 
 @router.post('/departures', status_code=201)
 def create_departure(payload: DepartureIn, tenant: Annotated[TenantContext, Depends(require_permission('tours.manage'))], db: Annotated[Session, Depends(get_db)]):

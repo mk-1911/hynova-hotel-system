@@ -1,4 +1,3 @@
-import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Package, Plus } from "lucide-react";
@@ -15,11 +14,12 @@ import { inventoryService } from "@/services/api";
 import { money } from "@/lib/format";
 import { pageHead } from "@/lib/head";
 import { hasPermissionCode } from "@/lib/navigation";
+import { useI18n } from "@/lib/i18n";
 import type { InventoryItem } from "@/services/types";
 import { WarehousePanel } from "@/components/app/warehouse-panel";
-
-import { useI18n } from "@/lib/i18n";
-import { LocalizedTree } from "@/lib/arabic-ui";
+import { SuppliersPanel } from "@/components/app/suppliers-panel";
+import { EditInventoryItemDialog } from "@/components/app/edit-dialogs";
+import { CategoriesPanel } from "@/components/app/manage-dialogs";
 
 export const Route = createFileRoute("/_app/inventory")({
   head: pageHead("Inventory", "Stock levels and reorder alerts."),
@@ -51,7 +51,7 @@ const columns: Column<InventoryItem>[] = [
     cell: (i) => (
       <div className="w-40">
         <div className="mb-1 flex justify-between text-xs">
-          <span className="tabular-nums">
+          <span className="font-numbers tabular-nums">
             {i.stock} {i.unit}
           </span>
           <span className="text-muted-foreground">min {i.reorderAt}</span>
@@ -76,102 +76,90 @@ const columns: Column<InventoryItem>[] = [
     ),
   },
   { key: "movement", header: "Stock movement", cell: (i) => <StockMovementDialog item={i} /> },
+  { key: "edit", header: "Manage", cell: (i) => <EditInventoryItemDialog item={i} /> },
 ];
 
 function Page() {
   const { user } = useSession();
-  const { lang, t, tx } = useI18n();
+  const { tx } = useI18n();
   const { data, isLoading } = useQuery({
-    queryKey: queryKeys.inventory.forHotel(user?.hotelId),
-    queryFn: () => inventoryService.list(),
+    queryKey: ["inventory", user?.hotelId],
+    queryFn: inventoryService.list,
   });
-  const { data: lowItems = [] } = useQuery({
-    queryKey: queryKeys.inventory.lowStock(user?.hotelId),
-    queryFn: () => inventoryService.lowStock(),
-  });
-  const { data: categories = [] } = useQuery({
-    queryKey: queryKeys.inventory.categories(user?.hotelId),
-    queryFn: () => inventoryService.categories(),
-  });
-  const lowCount = lowItems.filter(
-    (row) => Number(row.quantity) <= Number(row.minimum_quantity),
-  ).length;
+  const lowCount = (data ?? []).filter(low).length;
   const value = (data ?? []).reduce((a, i) => a + i.stock * i.unitCost, 0);
-  const cats = categories.map((category) => category.name);
+  const cats = [...new Set((data ?? []).map((i) => i.category))];
   return (
-    <LocalizedTree lang={lang}>
-      <>
-        <PageHeader
-          eyebrow={t("operations")}
-          title={t("inventory")}
-          description={t("inventoryDescription")}
-          actions={
-            user && hasPermissionCode(user, "inventory.manage") ? (
-              <NewInventoryItemDialog />
-            ) : undefined
-          }
-        />
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
-          <StatCard
-            label={t("trackedItems")}
-            value={String(data?.length ?? 0)}
-            icon={Package}
-            loading={isLoading}
-          />
-          <StatCard
-            accent
-            label={t("belowReorderLevel")}
-            value={String(lowCount)}
-            icon={AlertTriangle}
-            loading={isLoading}
-          />
-          <StatCard
-            label={t("stockValue")}
-            value={money(value)}
-            icon={Package}
-            loading={isLoading}
-          />
-        </div>
-        <div className="mb-6">
-          <WarehousePanel />
-        </div>
-        <DataTable
-          rows={data}
+    <>
+      <PageHeader
+        eyebrow="Operations"
+        title="Inventory"
+        description="Linen, amenities, minibar and maintenance stock with reorder alerts."
+        actions={
+          user && hasPermissionCode(user, "inventory.manage") ? (
+            <NewInventoryItemDialog />
+          ) : undefined
+        }
+      />
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Tracked items"
+          value={String(data?.length ?? 0)}
+          icon={Package}
           loading={isLoading}
-          columns={columns}
-          rowKey={(i) => i.id}
-          searchText={(i) => `${i.name} ${i.sku}`}
-          searchPlaceholder={tx("Search item or SKU")}
-          filters={[
-            {
-              key: "cat",
-              label: "Category",
-              options: cats.map((c) => ({ value: c, label: c })),
-              get: (i) => i.category,
-            },
-            {
-              key: "st",
-              label: "Stock",
-              options: [
-                { value: "low", label: "Reorder" },
-                { value: "ok", label: "In stock" },
-              ],
-              get: (i) => (low(i) ? "low" : "ok"),
-            },
-          ]}
-          mobileCard={(i) => (
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{i.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {i.stock} {i.unit} · min {i.reorderAt}
-                </p>
-              </div>
-              <StatusBadge status={low(i) ? "low" : "ok"} label={low(i) ? "Reorder" : "In stock"} />
-            </div>
-          )}
         />
-      </>
-    </LocalizedTree>
+        <StatCard
+          accent
+          label="Below reorder level"
+          value={String(lowCount)}
+          icon={AlertTriangle}
+          loading={isLoading}
+        />
+        <StatCard label="Stock value" value={money(value)} icon={Package} loading={isLoading} />
+      </div>
+      <div className="mb-6">
+        <CategoriesPanel scope="inventory" />
+      </div>
+      <SuppliersPanel />
+      <div className="mb-6">
+        <WarehousePanel />
+      </div>
+      <DataTable
+        rows={data}
+        loading={isLoading}
+        columns={columns}
+        rowKey={(i) => i.id}
+        searchText={(i) => `${i.name} ${i.sku}`}
+        searchPlaceholder="Search item or SKU…"
+        filters={[
+          {
+            key: "cat",
+            label: "Category",
+            options: cats.map((c) => ({ value: c, label: c })),
+            get: (i) => i.category,
+          },
+          {
+            key: "st",
+            label: "Stock",
+            options: [
+              { value: "low", label: "Reorder" },
+              { value: "ok", label: "In stock" },
+            ],
+            get: (i) => (low(i) ? "low" : "ok"),
+          },
+        ]}
+        mobileCard={(i) => (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+            <div className="min-w-0">
+              <p className="truncate font-medium">{i.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {`${i.stock} ${i.unit} · ${tx("min")} ${i.reorderAt}`}
+              </p>
+            </div>
+            <StatusBadge status={low(i) ? "low" : "ok"} label={low(i) ? "Reorder" : "In stock"} />
+          </div>
+        )}
+      />
+    </>
   );
 }

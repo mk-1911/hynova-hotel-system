@@ -15,8 +15,11 @@ export function RoleGate({
   permission: Permission;
   children: ReactNode;
 }) {
-  const { user } = useSession();
+  const { user, ready } = useSession();
   const { t } = useI18n();
+  // Wait for the session before deciding: otherwise every gated page flashes
+  // "This area is restricted" on load.
+  if (!ready) return <div className="h-64 animate-pulse rounded-xl border bg-card" />;
   if (user && hasPermission(user, permission)) return <>{children}</>;
   return (
     <div className="rounded-xl border bg-card shadow-card">

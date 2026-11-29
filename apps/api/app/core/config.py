@@ -18,12 +18,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = Field(repr=False)
     DB_SCHEMA: str
 
-    CORS_ORIGINS: str = (
-    "http://localhost:8081,"
-    "http://127.0.0.1:8081,"
-    "http://localhost:5173,"
-    "http://127.0.0.1:5173"
-    )
+    CORS_ORIGINS: str = "http://localhost:8081,http://127.0.0.1:8081"
     ENABLE_HSTS: bool = False
 
     # Session management
@@ -97,14 +92,10 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
 
-    # Database connection pool
-    #
-    # These are per-process limits, not global database limits.
-    # Cloud Run may run multiple instances and processes.
-    DB_POOL_SIZE: int = Field(default=2, ge=1)
-    DB_MAX_OVERFLOW: int = Field(default=0, ge=0)
-    DB_POOL_TIMEOUT: int = Field(default=10, gt=0)
-    DB_POOL_RECYCLE: int = Field(default=300, gt=0)
+    DB_POOL_SIZE: int = Field(default=5, ge=1)
+    DB_MAX_OVERFLOW: int = Field(default=5, ge=0)
+    DB_POOL_TIMEOUT: int = Field(default=30, gt=0)
+    DB_POOL_RECYCLE: int = Field(default=1800, gt=0)
 
     model_config = SettingsConfigDict(
         env_file=API_ROOT / ".env",

@@ -3,7 +3,7 @@
 BEGIN;
 
 ALTER TABLE hotel.users
-    ADD COLUMN IF NOT EXISTS phone_number VARCHAR(30);
+    ADD COLUMN IF NOT EXISTS phone VARCHAR(30);
 
 CREATE TABLE IF NOT EXISTS hotel.account_change_challenges (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

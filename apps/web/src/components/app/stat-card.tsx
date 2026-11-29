@@ -37,15 +37,13 @@ export function StatCard({
       {loading ? (
         <Skeleton className="mt-3 h-9 w-28" />
       ) : (
-        <p className="mt-2 font-display text-4xl font-semibold tabular-nums text-foreground">
-          {value}
-        </p>
+        <p className="mt-2 font-numbers text-4xl font-semibold text-foreground">{value}</p>
       )}
       <div className="mt-2 flex items-center gap-2 text-xs">
         {delta !== undefined && (
           <span
             className={cn(
-              "inline-flex items-center gap-0.5 font-medium",
+              "inline-flex items-center gap-0.5 font-numbers font-medium",
               delta >= 0 ? "text-success" : "text-destructive",
             )}
           >

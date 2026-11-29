@@ -1,4 +1,3 @@
-import { queryKeys } from "@/services/query-keys";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -11,9 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { notificationService } from "@/services/api";
 import { pageHead } from "@/lib/head";
 import { useSession } from "@/lib/session";
-import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
-import { LocalizedTree } from "@/lib/arabic-ui";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/notifications")({
   head: pageHead("Notifications", "Notification history."),
@@ -23,124 +21,113 @@ const icons = { reservation: CalendarCheck, checkin: DoorOpen, system: Server, f
 
 function Page() {
   const { user } = useSession();
+  const { tx } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({
-    queryKey: queryKeys.notifications.forHotel(user?.hotelId),
-    queryFn: () => notificationService.list(),
+    queryKey: ["notifications", user?.hotelId],
+    queryFn: notificationService.list,
   });
-  const { lang, t } = useI18n();
   const [tab, setTab] = useState("all");
   const [read, setRead] = useState<string[]>([]);
   const items = data
     .map((n) => ({ ...n, read: n.read || read.includes(n.id) }))
     .filter((n) => tab === "all" || (tab === "unread" ? !n.read : n.kind === tab));
-
-  const tabs = [
-    { value: "all", label: t("all") },
-    { value: "unread", label: t("unreadNotifications") },
-    { value: "reservation", label: t("reservations") },
-    { value: "checkin", label: t("todaysArrivals") },
-    { value: "finance", label: t("finance") },
-    { value: "system", label: t("system") },
-  ];
   return (
-    <LocalizedTree lang={lang}>
-      <>
-        <PageHeader
-          eyebrow={t("inbox")}
-          title={t("notifications")}
-          description={t("notificationsDescription")}
-          actions={
-            <Button
-              variant="outline"
-              onClick={async () => {
-                try {
-                  await notificationService.markAllRead();
-                  setRead(data.map((d) => d.id));
-                  await qc.invalidateQueries({
-                    queryKey: queryKeys.notificationsUnread.all,
-                  });
-                  await qc.invalidateQueries({
-                    queryKey: queryKeys.notifications.forHotel(user?.hotelId),
-                  });
-                } catch {
-                  /* keep unread state if persistence fails */
-                }
-              }}
-            >
-              <CheckCheck className="h-4 w-4" />
-              {t("markAllRead")}
-            </Button>
-          }
-        />
-        <Tabs value={tab} onValueChange={setTab} className="mb-4">
-          <TabsList className="flex-wrap h-auto">
-            {tabs.map((tabItem) => (
-              <TabsTrigger key={tabItem.value} value={tabItem.value} className="capitalize">
-                {tabItem.label}
-              </TabsTrigger>
+    <>
+      <PageHeader
+        eyebrow="Inbox"
+        title="Notifications"
+        description="Everything that happened across your property."
+        actions={
+          <Button
+            variant="outline"
+            onClick={async () => {
+              try {
+                await notificationService.markAllRead();
+                setRead(data.map((d) => d.id));
+                await qc.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+              } catch {
+                /* keep unread state if persistence fails */
+              }
+            }}
+          >
+            <CheckCheck className="h-4 w-4" />
+            Mark all as read
+          </Button>
+        }
+      />
+      <Tabs value={tab} onValueChange={setTab} className="mb-4">
+        <TabsList className="flex-wrap h-auto">
+          {[
+            { value: "all", label: "All" },
+            { value: "unread", label: "Unread" },
+            { value: "reservation", label: "Reservations" },
+            { value: "checkin", label: "Arrivals" },
+            { value: "finance", label: "Finance" },
+            { value: "system", label: "System" },
+          ].map((item) => (
+            <TabsTrigger key={item.value} value={item.value} className="capitalize">
+              {tx(item.label)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <Panel>
+        {isLoading ? (
+          <div className="space-y-2 p-5">
+            {Array.from({ length: 5 }, (_, i) => (
+              <Skeleton key={i} className="h-16" />
             ))}
-          </TabsList>
-        </Tabs>
-        <Panel>
-          {isLoading ? (
-            <div className="space-y-2 p-5">
-              {Array.from({ length: 5 }, (_, i) => (
-                <Skeleton key={i} className="h-16" />
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <EmptyState
-              icon={BellOff}
-              title={t("emptyNotifications")}
-              body={t("noNotifications")}
-            />
-          ) : (
-            <ul className="divide-y">
-              {items.map((n) => {
-                const Icon = icons[n.kind];
-                return (
-                  <li key={n.id}>
-                    <button
-                      onClick={async () => {
-                        if (!n.read) {
-                          try {
-                            await notificationService.markRead(n.id);
-                            setRead((r) => [...r, n.id]);
-                            await qc.invalidateQueries({
-                              queryKey: queryKeys.notificationsUnread.all,
-                            });
-                          } catch {
-                            return;
-                          }
+          </div>
+        ) : items.length === 0 ? (
+          <EmptyState
+            icon={BellOff}
+            title="Nothing here"
+            body="You're all caught up for this filter."
+          />
+        ) : (
+          <ul className="divide-y">
+            {items.map((n) => {
+              const Icon = icons[n.kind];
+              return (
+                <li key={n.id}>
+                  <button
+                    onClick={async () => {
+                      if (!n.read) {
+                        try {
+                          await notificationService.markRead(n.id);
+                          setRead((r) => [...r, n.id]);
+                          await qc.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+                        } catch {
+                          return;
                         }
-                        if (n.targetPath) navigate({ to: n.targetPath as never });
-                      }}
-                      className={cn(
-                        "flex w-full gap-4 p-5 text-start transition-colors hover:bg-muted/40",
-                        !n.read && "bg-accent/30",
-                      )}
-                    >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary">
-                        <Icon className="h-4 w-4 text-gold" />
+                      }
+                      if (n.targetPath) navigate({ to: n.targetPath as never });
+                    }}
+                    className={cn(
+                      "flex w-full gap-4 p-5 text-start transition-colors hover:bg-muted/40",
+                      !n.read && "bg-accent/30",
+                    )}
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary">
+                      <Icon className="h-4 w-4 text-gold" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate font-medium">{n.title}</span>
+                        {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-gold" />}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2">
-                          <span className="truncate font-medium">{n.title}</span>
-                          {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-gold" />}
-                        </span>
-                        <span className="block text-sm text-muted-foreground">{n.body}</span>
-                      </span>
-                      <span className="shrink-0 text-xs text-muted-foreground">{n.time}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Panel>
-      </>
-    </LocalizedTree>
+                      <span className="block text-sm text-muted-foreground">{n.body}</span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{n.time}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
+    </>
   );
 }

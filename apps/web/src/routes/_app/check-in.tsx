@@ -1,4 +1,3 @@
-import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -18,9 +17,6 @@ import { useSession } from "@/lib/session";
 import { hasPermissionCode } from "@/lib/navigation";
 import type { Reservation } from "@/services/types";
 
-import { useI18n } from "@/lib/i18n";
-import { LocalizedTree } from "@/lib/arabic-ui";
-
 export const Route = createFileRoute("/_app/check-in")({
   head: pageHead("Check-in / out", "Process arrivals and departures."),
   component: () => (
@@ -32,10 +28,9 @@ export const Route = createFileRoute("/_app/check-in")({
 
 function Page() {
   const { user } = useSession();
-  const { lang } = useI18n();
   const { data = [], isLoading } = useQuery({
-    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
-    queryFn: () => reservationService.list(),
+    queryKey: ["reservations", user?.hotelId],
+    queryFn: reservationService.list,
   });
   const queryClient = useQueryClient();
   const [done, setDone] = useState<string[]>([]);
@@ -51,9 +46,9 @@ function Page() {
       else await reservationService.checkOut(r.id);
       setDone((d) => [...d, r.id]);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.rooms.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
+        queryClient.invalidateQueries({ queryKey: ["reservations"] }),
+        queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
       ]);
       toast.success(
         kind === "in"
@@ -89,7 +84,7 @@ function Page() {
                 key={r.id}
                 className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-5 sm:grid-cols-[64px_minmax(0,1fr)_160px_auto]"
               >
-                <span className="hidden h-14 w-16 place-items-center rounded-lg bg-secondary font-display text-2xl font-semibold sm:grid">
+                <span className="hidden h-14 w-16 place-items-center rounded-lg bg-secondary font-numbers text-2xl font-semibold sm:grid">
                   {r.roomNumber}
                 </span>
                 <div className="min-w-0">
@@ -102,7 +97,7 @@ function Page() {
                   <p>
                     {shortDate(r.checkIn)} – {shortDate(r.checkOut)}
                   </p>
-                  <p className="text-muted-foreground">{money(r.total)}</p>
+                  <p className="font-numbers text-muted-foreground">{money(r.total)}</p>
                 </div>
                 {isDone ? (
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
@@ -139,30 +134,28 @@ function Page() {
     </Panel>
   );
   return (
-    <LocalizedTree lang={lang}>
-      <>
-        <PageHeader
-          eyebrow="Front office"
-          title="Check-in & check-out"
-          description="Process today's arrivals and departures in a single flow."
-        />
-        <Tabs defaultValue="in">
-          <TabsList className="mb-4">
-            <TabsTrigger value="in">
-              Arrivals <StatusBadge status="confirmed" label={String(arrivals.length)} />
-            </TabsTrigger>
-            <TabsTrigger value="out">
-              Departures <StatusBadge status="checked_in" label={String(departures.length)} />
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="in">
-            <List rows={arrivals} kind="in" />
-          </TabsContent>
-          <TabsContent value="out">
-            <List rows={departures} kind="out" />
-          </TabsContent>
-        </Tabs>
-      </>
-    </LocalizedTree>
+    <>
+      <PageHeader
+        eyebrow="Front office"
+        title="Check-in & check-out"
+        description="Process today's arrivals and departures in a single flow."
+      />
+      <Tabs defaultValue="in">
+        <TabsList className="mb-4">
+          <TabsTrigger value="in">
+            Arrivals <StatusBadge status="confirmed" label={String(arrivals.length)} />
+          </TabsTrigger>
+          <TabsTrigger value="out">
+            Departures <StatusBadge status="checked_in" label={String(departures.length)} />
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="in">
+          <List rows={arrivals} kind="in" />
+        </TabsContent>
+        <TabsContent value="out">
+          <List rows={departures} kind="out" />
+        </TabsContent>
+      </Tabs>
+    </>
   );
 }

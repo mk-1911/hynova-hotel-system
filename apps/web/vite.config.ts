@@ -9,7 +9,23 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Local development: the app runs on http://localhost:8081 and /api is proxied to the FastAPI
+// backend at http://127.0.0.1:8000. Because the browser only talks to localhost:8081, the
+// HttpOnly session cookie stays first-party (same as the Vercel /api rewrite in production).
+// Override the proxy target with DEV_API_PROXY_TARGET if the backend runs elsewhere.
+const apiTarget = process.env["DEV_API_PROXY_TARGET"] ?? "http://127.0.0.1:8000";
+
 export default defineConfig({
+  vite: {
+    server: {
+      host: "localhost",
+      port: 8081,
+      strictPort: true,
+      proxy: {
+        "/api": { target: apiTarget, changeOrigin: false, secure: false },
+      },
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

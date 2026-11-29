@@ -4,26 +4,25 @@ Hotelix is a multi-property hotel management application. The repository contain
 
 ## Project layout
 
-- `apps/web` — React, TypeScript, TanStack Router and Vite frontend.
+- `apps/web` — React 19, TypeScript, TanStack Router and Vite frontend (Hotelix design system).
+- `Designs/` — original design references.
 - `apps/api` — FastAPI API, SQLAlchemy repositories, authentication and business modules.
 - `apps/api/migrations` — manual PostgreSQL scripts. This project does not require Alembic.
 
-## Start the backend
+## Local development (frontend http://localhost:8081, backend http://127.0.0.1:8000)
 
-1. Create and activate a Python virtual environment in `apps/api`.
-2. Install dependencies: `python -m pip install -r requirements.txt`.
-3. Copy `.env.example` to `.env` and configure the database URL, schema, secrets, CORS and Brevo credentials.
-4. Review and run the required SQL scripts as the PostgreSQL database owner.
-5. Start with `uvicorn app.main:app --reload` from `apps/api`.
+Backend (`apps/api`, Python 3.11+):
+1. `python -m venv .venv`, activate it, then `python -m pip install -r requirements.txt`.
+2. Copy `.env.example` to `.env`. Set `DATABASE_URL`, `DB_SCHEMA`, the three secrets and the Brevo values. Keep `DEBUG=true` locally so the session cookie works over plain HTTP, and keep `CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081`.
+3. Review and run the SQL scripts in `apps/api/migrations` as the database owner (see "Database changes").
+4. Start: `uvicorn app.main:app --reload --host 127.0.0.1 --port 8000`.
 
-## Start the frontend
+Frontend (`apps/web`):
+1. `npm install --legacy-peer-deps`.
+2. Leave `VITE_API_BASE_URL` empty. `npm run dev` serves http://localhost:8081 and proxies `/api` to http://127.0.0.1:8000 (override with `DEV_API_PROXY_TARGET`). The browser only talks to localhost:8081, so the HttpOnly `hotel_session` cookie stays first-party. Do not call 127.0.0.1:8000 directly from the page: `localhost` and `127.0.0.1` are different sites and the cookie would be dropped.
+3. Open http://localhost:8081 (use `localhost`, not `127.0.0.1`).
 
-1. Copy `apps/web/.env.example` to `apps/web/.env.local`.
-2. Set `VITE_API_BASE_URL` to the backend origin only (for example `http://127.0.0.1:8000`). The frontend adds `/api/v1` automatically.
-3. Install frontend dependencies using Bun or npm.
-4. Run `npm run dev` from `apps/web`.
-
-Mock data is disabled by default. Enable `VITE_USE_MOCKS=true` only for a non-persistent UI demonstration. Real use requires the FastAPI backend.
+Production: set `DEBUG=false`, serve over HTTPS, keep `VITE_API_BASE_URL` empty on Vercel and keep the `/api` rewrite in `apps/web/vercel.json`.
 
 ## Security notes
 
@@ -36,6 +35,14 @@ Mock data is disabled by default. Enable `VITE_USE_MOCKS=true` only for a non-pe
 ## Database changes
 
 Read each SQL file before execution. `hotelix_account_settings.sql` adds the account phone field and verification challenge tables, and adds case-insensitive uniqueness indexes. Existing duplicate usernames/emails may need cleanup before those indexes can be created. The script assumes schema `hotel` and database role `hotel_app`; adjust it only after checking the actual deployment schema and role.
+
+## Deployment proxy
+
+`apps/web/vercel.json` rewrites `/api/:path*` to the backend origin so the browser can use the same-origin `/api/v1` path with cookie authentication. Update the destination if the backend host changes, and keep `VITE_API_BASE_URL` empty in production so requests stay relative.
+
+## Verification
+
+`VERIFICATION.md` records exactly what was run, what passed and what remains unverified. Read it before describing the project as production-ready.
 
 ## Known integration limitations
 

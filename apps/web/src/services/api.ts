@@ -1,9 +1,9 @@
 /**
- * Service layer. Every function mirrors an expected FastAPI endpoint. With VITE_API_BASE_URL set the
+ * Service layer. Every function mirrors an expected FastAPI endpoint. Calls are same-origin by default (Vercel proxy);
  * calls go to the backend. Mock data is available only when VITE_USE_MOCKS=true.
  */
 import { API_BASE_URL, API_V1_PREFIX, USE_MOCKS } from "./config";
-import { delay, http, ApiError, buildQuery } from "./http";
+import { delay, http, ApiError } from "./http";
 import * as m from "./mock-data";
 import type {
   DashboardSummary,
@@ -15,20 +15,15 @@ import type {
   Guest,
   Room,
   RoomType,
-  AvailabilityRoom,
   InventoryItem,
   Transaction,
   NotificationItem,
   TourPackage,
   TourDeparture,
   TourBooking,
-  ReservationApiStatus,
-  ReservationDetail,
-  ReservationRecord,
-  RoomRack,
-  CustomerRecord,
-  RoomRecord,
-  RoomTypeRecord,
+  Invoice,
+  Supplier,
+  InvoiceLine,
 } from "./types";
 
 async function mockOr<T>(path: string, mock: () => T, init?: RequestInit): Promise<T> {
@@ -51,309 +46,6 @@ type ApiUser = {
   permissions?: string[];
   organization_id?: string;
   branch_id?: string | null;
-};
-
-/*
- * Raw response shapes returned by the FastAPI layer. Numbers arrive as strings
- * from psycopg in several endpoints, so numeric fields are typed as
- * `number | string` and narrowed with `Number()` at the mapping boundary.
- */
-type DashboardMetrics = {
-  total_rooms: number | string;
-  available_rooms: number | string;
-  occupied_rooms: number | string;
-  reserved_rooms: number | string;
-  cleaning_rooms: number | string;
-  maintenance_rooms: number | string;
-  out_of_service_rooms: number | string;
-  operational_rooms: number | string;
-  occupancy_rate: number | string;
-  arrivals_today: number | string;
-  departures_today: number | string;
-  in_house_guests: number | string;
-  upcoming_reservations_count: number | string;
-  revenue_today: number | string;
-  revenue_this_month: number | string;
-  expenses_this_month: number | string;
-  outstanding_balances: number | string;
-  low_stock_count: number | string;
-};
-type OccupancyTrendPoint = {
-  date: string;
-  occupancy_rate: number | string;
-  occupied_rooms: number | string;
-  revenue: number | string;
-  expenses: number | string;
-};
-type DashboardRecentReservation = {
-  reservation_id: string;
-  booking_number: string;
-  customer_name: string;
-  check_in: string;
-  check_out: string;
-  status: string;
-  room_count: number;
-  estimated_total: number | string;
-};
-type DashboardRecentTransaction = {
-  id: string;
-  transaction_type: string;
-  description: string;
-  amount: number | string;
-  currency: string;
-  transaction_date: string;
-  payment_method: string | null;
-};
-type DashboardUpcomingArrival = {
-  reservation_id: string;
-  booking_number: string;
-  customer_name: string;
-  check_in: string;
-  check_out: string;
-  status: "Pending" | "Confirmed";
-  room_count: number;
-  guest_count: number;
-};
-type DashboardRoomStatus = { status: string; count: number };
-type DashboardBookingDistribution = { status: string; count: number };
-type DashboardResponse = {
-  hotel_id?: string;
-  hotel_name?: string;
-  as_of_date?: string;
-  date_from?: string;
-  date_to?: string;
-  metrics: DashboardMetrics;
-  room_status?: DashboardRoomStatus[];
-  upcoming_arrivals?: DashboardUpcomingArrival[];
-  recent_reservations?: DashboardRecentReservation[];
-  recent_transactions?: DashboardRecentTransaction[];
-  occupancy_trends?: OccupancyTrendPoint[];
-  booking_status_distribution?: DashboardBookingDistribution[];
-};
-
-type ReservationRow = {
-  id: string;
-  booking_number: string;
-  customer_id: string;
-  customer_name?: string | null;
-  check_in: string;
-  check_out: string;
-  status: string;
-  estimated_total?: number | string | null;
-};
-type CustomerRow = {
-  id: string;
-  full_name: string;
-  email?: string | null;
-  phone?: string | null;
-  nationality?: string | null;
-  stays?: number | string | null;
-  last_stay?: string | null;
-  lifetime_spend?: number | string | null;
-};
-type RoomRow = {
-  id: string;
-  room_number: string;
-  floor_number: number | string;
-  room_type_name?: string | null;
-  room_type_id?: string;
-  status: string;
-  base_rate?: number | string | null;
-};
-type RoomTypeRow = {
-  id: string;
-  name: string;
-  description?: string | null;
-  capacity: number | string;
-  base_rate: number | string;
-};
-type InventoryRow = {
-  id: string;
-  sku?: string | null;
-  name: string;
-  category_name?: string | null;
-  quantity: number | string;
-  minimum_quantity: number | string;
-  unit: string;
-  unit_cost?: number | string | null;
-};
-type FinanceTransactionRow = {
-  id: string;
-  transaction_date: string;
-  description: string;
-  category_name?: string | null;
-  payment_method?: string | null;
-  amount: number | string;
-  transaction_type: string;
-};
-type ReportsOverview = {
-  date_from?: string;
-  date_to?: string;
-  total_income?: number | string;
-  total_expenses?: number | string;
-  net_profit?: number | string;
-  low_stock_items?: number | string;
-  inventory_items?: number | string;
-  total_reservations?: number | string;
-  arrivals_count?: number | string;
-  departures_count?: number | string;
-  active_guests?: number | string;
-};
-type TourPackageRow = {
-  id: string;
-  name: string;
-  duration_days: number | string;
-  base_price: number | string;
-  destination?: string | null;
-  description?: string | null;
-  is_active?: boolean;
-};
-type TourDepartureRow = {
-  id: string;
-  tour_package_id: string;
-  package_name: string;
-  departure_date: string;
-  return_date: string;
-  booked: number | string;
-  capacity: number | string;
-  price_per_person: number | string;
-  status: string;
-};
-type TourBookingRow = {
-  id: string;
-  guest_name: string;
-  package_name: string;
-  departure_date: string;
-  persons_count: number | string;
-  total_amount: number | string;
-  status: string;
-};
-type NotificationRow = {
-  id: string;
-  title: string;
-  subtitle?: string | null;
-  created_at: string;
-  is_read: boolean;
-  target_path?: string | null;
-  type: string;
-};
-type ProductRow = {
-  id: string;
-  name: string;
-  sku?: string | null;
-  unit: string;
-  minimum_stock?: number | string | null;
-};
-type WarehouseRow = { id: string; name: string; location?: string | null; is_active: boolean };
-type WarehouseStockRow = {
-  product_id: string;
-  name: string;
-  sku?: string | null;
-  quantity: number;
-  unit: string;
-};
-type StaffMemberRow = {
-  membership_id: string;
-  user_id: string;
-  first_name: string;
-  last_name: string;
-  email?: string | null;
-  username?: string | null;
-  role_code: string;
-  role_name: string;
-};
-type StaffInvitationRow = {
-  id: string;
-  invited_email: string;
-  role_name: string;
-  accepted_at?: string | null;
-  expires_at: string;
-};
-type SearchGuestRow = {
-  id: string;
-  full_name: string;
-  phone?: string | null;
-  email?: string | null;
-};
-type SearchReservationRow = { id: string; booking_number: string; customer_name: string };
-type SearchRoomRow = { id: string; room_number: string; status: string };
-type SearchTourRow = {
-  id: string;
-  name: string;
-  destination?: string | null;
-  next_departure?: string | null;
-};
-type SearchFinanceRow = {
-  id: string;
-  reference_number?: string | null;
-  description: string;
-  category_name?: string | null;
-  transaction_type: string;
-  amount: number | string;
-};
-type SearchResponse = {
-  guests?: SearchGuestRow[];
-  reservations?: SearchReservationRow[];
-  rooms?: SearchRoomRow[];
-  tours?: SearchTourRow[];
-  finance?: SearchFinanceRow[];
-};
-type CustomerReservationRow = {
-  id: string;
-  hotel_id: string;
-  hotel_name: string;
-  booking_number: string;
-  booking_date: string;
-  check_in: string;
-  check_out: string;
-  status: string;
-  room_count: number;
-  estimated_total: number | string;
-};
-
-/* Query parameters accepted by list endpoints. All fields are optional so
- * existing zero-argument call sites keep working. */
-export type ReservationListParams = {
-  status?: ReservationApiStatus | undefined;
-  checkInFrom?: string | undefined;
-  checkInTo?: string | undefined;
-  search?: string | undefined;
-  limit?: number | undefined;
-  offset?: number | undefined;
-};
-export type GuestListParams = {
-  search?: string | undefined;
-  activeOnly?: boolean | undefined;
-  limit?: number | undefined;
-  offset?: number | undefined;
-};
-export type RoomListParams = {
-  status?: string | undefined;
-  roomTypeId?: string | undefined;
-};
-export type TransactionListParams = {
-  type?: "Income" | "Expense" | undefined;
-  categoryId?: string | undefined;
-  search?: string | undefined;
-  dateFrom?: string | undefined;
-  dateTo?: string | undefined;
-  limit?: number | undefined;
-  offset?: number | undefined;
-};
-export type InventoryListParams = {
-  search?: string | undefined;
-  lowStockOnly?: boolean | undefined;
-  activeOnly?: boolean | undefined;
-  limit?: number | undefined;
-  offset?: number | undefined;
-};
-export type ReportPeriod = {
-  dateFrom?: string | undefined;
-  dateTo?: string | undefined;
-};
-export type NotificationListParams = {
-  unreadOnly?: boolean | undefined;
-  limit?: number | undefined;
 };
 
 function mapUser(raw: ApiUser, hotels: HotelOption[]): SessionUser {
@@ -391,7 +83,7 @@ function mapUser(raw: ApiUser, hotels: HotelOption[]): SessionUser {
     roleCode,
     permissions,
     avatarUrl:
-      raw.has_avatar && API_BASE_URL
+      raw.has_avatar
         ? `${API_BASE_URL}${API_V1_PREFIX}/auth/me/avatar`
         : (raw.avatar_url ?? null),
     organizationId: raw.organization_id ?? null,
@@ -593,68 +285,50 @@ export const dashboardService = {
           revenue: 486250,
           reservations: m.reservations.length,
           availableRooms: m.rooms.filter((room) => room.status === "available").length,
-          occupiedRooms: occupied,
           totalRooms: m.rooms.length,
           arrivals: 12,
           departures: 14,
           inHouse: occupied,
           pendingCheckIns: 9,
-          revenueSeries: months.map((label) => ({ label, revenue: 0 })),
+          revenueSeries: months.map((label) => ({ label, revenue: 0, target: 0 })),
           occupancySeries: days.map((label) => ({ label, occupancy: 0 })),
-          asOfDate: new Date().toISOString().slice(0, 10),
-          hotelName: "Demo Hotel",
-          roomStatus: [],
-          upcomingArrivals: [],
-          recentReservations: [],
-          recentTransactions: [],
-          bookingStatusDistribution: [],
         };
       });
-    const raw = await http<DashboardResponse>(hotelPath("/dashboard"));
+    const raw = await http<any>(hotelPath("/dashboard"));
     const metrics = raw.metrics;
-    const trends = raw.occupancy_trends ?? [];
-    const asOfDate = raw.as_of_date ?? new Date().toISOString().slice(0, 10);
-    const today = String(asOfDate).slice(0, 10);
     return {
       occupancy: Number(metrics.occupancy_rate),
       revenue: Number(metrics.revenue_this_month),
       reservations: Number(metrics.upcoming_reservations_count),
       availableRooms: Number(metrics.available_rooms),
-      occupiedRooms: Number(metrics.occupied_rooms),
       totalRooms: Number(metrics.total_rooms),
       arrivals: Number(metrics.arrivals_today),
       departures: Number(metrics.departures_today),
       inHouse: Number(metrics.in_house_guests),
       pendingCheckIns: Number(metrics.arrivals_today),
-      revenueSeries: trends.map((point) => ({
+      revenueSeries: (raw.occupancy_trends ?? []).map((point: any) => ({
         label: String(point.date),
         revenue: Number(point.revenue),
+        target: 0,
       })),
-      occupancySeries: trends.map((point) => ({
+      occupancySeries: (raw.occupancy_trends ?? []).map((point: any) => ({
         label: String(point.date),
         occupancy: Number(point.occupancy_rate),
       })),
-      asOfDate: today,
-      hotelName: raw.hotel_name ?? "",
-      roomStatus: raw.room_status ?? [],
-      upcomingArrivals: raw.upcoming_arrivals ?? [],
-      recentReservations: raw.recent_reservations ?? [],
-      recentTransactions: raw.recent_transactions ?? [],
-      bookingStatusDistribution: raw.booking_status_distribution ?? [],
     };
   },
   activity: async () => {
     if (USE_MOCKS) return mockOr("/dashboard/activity", () => m.activities);
-    const raw = await http<DashboardResponse>(hotelPath("/dashboard"));
+    const raw = await http<any>(hotelPath("/dashboard"));
     return [
-      ...(raw.recent_reservations ?? []).map((row) => ({
+      ...(raw.recent_reservations ?? []).map((row: any) => ({
         id: row.reservation_id,
         actor: row.customer_name,
         action: "Reservation",
         target: row.booking_number,
         time: dateLabel(row.check_in),
       })),
-      ...(raw.recent_transactions ?? []).map((row) => ({
+      ...(raw.recent_transactions ?? []).map((row: any) => ({
         id: row.id,
         actor: "Finance",
         action: row.transaction_type,
@@ -666,17 +340,9 @@ export const dashboardService = {
 };
 
 export const reservationService = {
-  list: async (params: ReservationListParams = {}): Promise<Reservation[]> => {
+  list: async (): Promise<Reservation[]> => {
     if (USE_MOCKS) return mockOr("/reservations", () => m.reservations);
-    const query = buildQuery({
-      status: params.status,
-      check_in_from: params.checkInFrom,
-      check_in_to: params.checkInTo,
-      search: params.search,
-      limit: params.limit ?? 100,
-      offset: params.offset ?? 0,
-    });
-    const rows = await http<ReservationRow[]>(hotelPath(`/reservations${query}`));
+    const rows = await http<any[]>(hotelPath("/reservations?limit=100"));
     return rows.map((row) => ({
       id: row.id,
       code: row.booking_number,
@@ -694,18 +360,13 @@ export const reservationService = {
       ),
       adults: 1,
       total: Number(row.estimated_total ?? 0),
-      status: statusKey(row.status) as Reservation["status"],
+      status:
+        statusKey(row.status) === "no_show"
+          ? "cancelled"
+          : (statusKey(row.status) as Reservation["status"]),
       source: "Direct",
     }));
   },
-  get: (id: string) =>
-    http<ReservationDetail>(
-      `/reservations/${encodeURIComponent(id)}${buildQuery({ hotel_id: selectedHotelId() })}`,
-    ),
-  roomRack: (dateFrom: string, dateTo: string) =>
-    http<RoomRack>(
-      `${hotelPath("/room-rack")}${buildQuery({ date_from: dateFrom, date_to: dateTo })}`,
-    ),
   create: (payload: {
     hotel_id: string;
     customer_id: string;
@@ -717,51 +378,42 @@ export const reservationService = {
       adults_count: number;
       children_count: number;
     }>;
-  }) => http<ReservationRecord>("/reservations", { method: "POST", body: JSON.stringify(payload) }),
-  update: (
-    id: string,
-    payload: { check_in?: string | undefined; check_out?: string | undefined },
-  ) =>
-    http<ReservationRecord>(
-      `/reservations/${encodeURIComponent(id)}${buildQuery({ hotel_id: selectedHotelId() })}`,
+  }) => http<any>("/reservations", { method: "POST", body: JSON.stringify(payload) }),
+  update: (id: string, payload: { check_in?: string; check_out?: string }) =>
+    http<any>(
+      `/reservations/${encodeURIComponent(id)}?hotel_id=${encodeURIComponent(selectedHotelId())}`,
       { method: "PATCH", body: JSON.stringify(payload) },
     ),
   checkIn: (id: string) =>
-    http<ReservationRecord>(
-      `/reservations/${encodeURIComponent(id)}/check-in${buildQuery({ hotel_id: selectedHotelId() })}`,
+    http<any>(
+      `/reservations/${encodeURIComponent(id)}/check-in?hotel_id=${encodeURIComponent(selectedHotelId())}`,
       { method: "POST" },
     ),
   checkOut: (id: string) =>
-    http<ReservationRecord>(
-      `/reservations/${encodeURIComponent(id)}/check-out${buildQuery({ hotel_id: selectedHotelId() })}`,
+    http<any>(
+      `/reservations/${encodeURIComponent(id)}/check-out?hotel_id=${encodeURIComponent(selectedHotelId())}`,
       { method: "POST" },
     ),
   confirm: (id: string) =>
-    http<ReservationRecord>(
-      `/reservations/${encodeURIComponent(id)}/confirm${buildQuery({ hotel_id: selectedHotelId() })}`,
+    http<any>(
+      `/reservations/${encodeURIComponent(id)}/confirm?hotel_id=${encodeURIComponent(selectedHotelId())}`,
+      { method: "POST" },
+    ),
+  noShow: (id: string) =>
+    http<any>(
+      `/reservations/${encodeURIComponent(id)}/no-show?hotel_id=${encodeURIComponent(selectedHotelId())}`,
       { method: "POST" },
     ),
   cancel: (id: string, reason?: string) =>
-    http<ReservationRecord>(
-      `/reservations/${encodeURIComponent(id)}/cancel${buildQuery({ hotel_id: selectedHotelId() })}`,
+    http<any>(
+      `/reservations/${encodeURIComponent(id)}/cancel?hotel_id=${encodeURIComponent(selectedHotelId())}`,
       { method: "POST", body: JSON.stringify({ reason }) },
-    ),
-  noShow: (id: string) =>
-    http<ReservationRecord>(
-      `/reservations/${encodeURIComponent(id)}/no-show${buildQuery({ hotel_id: selectedHotelId() })}`,
-      { method: "POST" },
     ),
 };
 export const guestService = {
-  list: async (params: GuestListParams = {}): Promise<Guest[]> => {
+  list: async (): Promise<Guest[]> => {
     if (USE_MOCKS) return mockOr("/guests", () => m.guests);
-    const query = buildQuery({
-      search: params.search,
-      active_only: params.activeOnly ?? true,
-      limit: params.limit ?? 100,
-      offset: params.offset ?? 0,
-    });
-    const rows = await http<CustomerRow[]>(`/customers${query}`);
+    const rows = await http<any[]>("/customers?limit=100");
     return rows.map((row) => ({
       id: row.id,
       name: row.full_name,
@@ -774,28 +426,16 @@ export const guestService = {
       spend: Number(row.lifetime_spend ?? 0),
     }));
   },
-  get: (id: string) => http<CustomerRecord>(`/customers/${encodeURIComponent(id)}`),
+  create: (payload: { full_name: string; email?: string | undefined; phone: string }) =>
+    http<any>("/customers", { method: "POST", body: JSON.stringify(payload) }),
   update: (
     id: string,
-    payload: {
-      full_name?: string | undefined;
-      email?: string | null | undefined;
-      phone?: string | undefined;
-      nationality?: string | null | undefined;
-      passport_number?: string | null | undefined;
-      is_active?: boolean | undefined;
-    },
+    payload: { full_name?: string; email?: string; phone?: string; nationality?: string },
   ) =>
-    http<CustomerRecord>(`/customers/${encodeURIComponent(id)}`, {
+    http<any>(`/customers/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
-  deactivate: (id: string) =>
-    http<CustomerRecord>(`/customers/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  reservations: (id: string) =>
-    http<CustomerReservationRow[]>(`/customers/${encodeURIComponent(id)}/reservations`),
-  create: (payload: { full_name: string; email?: string | undefined; phone: string }) =>
-    http<CustomerRow>("/customers", { method: "POST", body: JSON.stringify(payload) }),
   createOrFind: async (payload: {
     full_name: string;
     email?: string | undefined;
@@ -816,10 +456,9 @@ export const guestService = {
   },
 };
 export const roomService = {
-  list: async (params: RoomListParams = {}): Promise<Room[]> => {
+  list: async (): Promise<Room[]> => {
     if (USE_MOCKS) return mockOr("/rooms", () => m.rooms);
-    const query = buildQuery({ status: params.status, room_type_id: params.roomTypeId });
-    const rows = await http<RoomRow[]>(hotelPath(`/rooms${query}`));
+    const rows = await http<any[]>(hotelPath("/rooms"));
     return rows.map((row) => ({
       id: row.id,
       number: row.room_number,
@@ -834,7 +473,7 @@ export const roomService = {
   },
   types: async (): Promise<RoomType[]> => {
     if (USE_MOCKS) return mockOr("/room-types", () => m.roomTypes);
-    const rows = await http<RoomTypeRow[]>(hotelPath("/room-types"));
+    const rows = await http<any[]>(hotelPath("/room-types"));
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
@@ -847,7 +486,7 @@ export const roomService = {
     }));
   },
   availability: async (checkIn: string, checkOut: string) =>
-    http<AvailabilityRoom[]>(
+    http<any[]>(
       `${hotelPath("/availability")}?check_in=${encodeURIComponent(checkIn)}&check_out=${encodeURIComponent(checkOut)}`,
     ),
   createRoomType: (payload: {
@@ -855,102 +494,116 @@ export const roomService = {
     name: string;
     capacity: number;
     base_rate: number;
-    description?: string | undefined;
-  }) => http<RoomTypeRecord>("/room-types", { method: "POST", body: JSON.stringify(payload) }),
+    description?: string;
+  }) => http<any>("/room-types", { method: "POST", body: JSON.stringify(payload) }),
+  updateType: (
+    id: string,
+    payload: {
+      name?: string;
+      capacity?: number;
+      base_rate?: number;
+      description?: string;
+      is_active?: boolean;
+    },
+  ) =>
+    http<any>(
+      `/room-types/${encodeURIComponent(id)}?hotel_id=${encodeURIComponent(selectedHotelId())}`,
+      { method: "PATCH", body: JSON.stringify(payload) },
+    ),
+  deleteType: (id: string) =>
+    http<any>(
+      `/room-types/${encodeURIComponent(id)}?hotel_id=${encodeURIComponent(selectedHotelId())}`,
+      { method: "DELETE" },
+    ),
   createRoom: (payload: {
     hotel_id: string;
     room_type_id: string;
     room_number: string;
     floor_number: number;
-  }) => http<RoomRecord>("/rooms", { method: "POST", body: JSON.stringify(payload) }),
-  update: (
-    roomId: string,
-    payload: {
-      room_type_id?: string | undefined;
-      room_number?: string | undefined;
-      floor_number?: number | undefined;
-      status?: "Available" | "Reserved" | "Maintenance" | "Cleaning" | "Out_of_Service" | undefined;
-    },
-  ) =>
-    http<RoomRecord>(
-      `/rooms/${encodeURIComponent(roomId)}${buildQuery({ hotel_id: selectedHotelId() })}`,
-      { method: "PATCH", body: JSON.stringify(payload) },
-    ),
+  }) => http<any>("/rooms", { method: "POST", body: JSON.stringify(payload) }),
   updateRoomStatus: (
     roomId: string,
     status: "Available" | "Reserved" | "Maintenance" | "Cleaning" | "Out_of_Service",
   ) =>
-    http<RoomRecord>(
-      `/rooms/${encodeURIComponent(roomId)}${buildQuery({ hotel_id: selectedHotelId() })}`,
+    http<any>(
+      `/rooms/${encodeURIComponent(roomId)}?hotel_id=${encodeURIComponent(selectedHotelId())}`,
       { method: "PATCH", body: JSON.stringify({ status }) },
-    ),
-  updateType: (
-    roomTypeId: string,
-    payload: {
-      name?: string | undefined;
-      capacity?: number | undefined;
-      base_rate?: number | undefined;
-      description?: string | null | undefined;
-      is_active?: boolean | undefined;
-    },
-  ) =>
-    http<RoomTypeRecord>(
-      `/room-types/${encodeURIComponent(roomTypeId)}${buildQuery({ hotel_id: selectedHotelId() })}`,
-      { method: "PATCH", body: JSON.stringify(payload) },
-    ),
-  deleteType: (roomTypeId: string) =>
-    http<RoomTypeRecord>(
-      `/room-types/${encodeURIComponent(roomTypeId)}${buildQuery({ hotel_id: selectedHotelId() })}`,
-      { method: "DELETE" },
     ),
 };
 export const inventoryService = {
-  products: () => http<ProductRow[]>("/products"),
+  products: () => http<any[]>("/products"),
   createProduct: (payload: {
     name: string;
     sku?: string | undefined;
     unit: string;
     minimum_stock: number;
-  }) => http<unknown>("/products", post(payload)),
-  warehouses: () => http<WarehouseRow[]>("/warehouses"),
+  }) => http<any>("/products", post(payload)),
+  warehouses: () => http<any[]>("/warehouses"),
   createWarehouse: (payload: {
     name: string;
     branch_id?: string | undefined;
     location?: string | undefined;
-  }) => http<unknown>("/warehouses", post(payload)),
+  }) => http<any>("/warehouses", post(payload)),
   updateWarehouse: (
     id: string,
-    payload: {
-      name?: string | undefined;
-      location?: string | undefined;
-      is_active?: boolean | undefined;
-    },
+    payload: { name?: string; location?: string; is_active?: boolean },
   ) =>
-    http<unknown>(`/warehouses/${encodeURIComponent(id)}`, {
+    http<any>(`/warehouses/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
-  warehouseStock: (id: string) =>
-    http<WarehouseStockRow[]>(`/warehouses/${encodeURIComponent(id)}/stock`),
+  warehouseStock: (id: string) => http<any[]>(`/warehouses/${encodeURIComponent(id)}/stock`),
   createWarehouseMovement: (
     id: string,
     payload: {
       product_id: string;
       movement_type: string;
       quantity: number;
-      reference_number?: number | undefined;
+      reference_number?: number;
     },
-  ) => http<unknown>(`/warehouses/${encodeURIComponent(id)}/movements`, post(payload)),
-  list: async (params: InventoryListParams = {}): Promise<InventoryItem[]> => {
+  ) => http<any>(`/warehouses/${encodeURIComponent(id)}/movements`, post(payload)),
+  updateItem: (
+    id: string,
+    payload: {
+      name?: string;
+      sku?: string;
+      unit?: string;
+      minimum_quantity?: number;
+      unit_cost?: number;
+      location?: string;
+    },
+  ) =>
+    http<any>(hotelPath(`/inventory/items/${encodeURIComponent(id)}`), {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  categories: () => http<any[]>(hotelPath("/inventory/categories")),
+  createCategory: (payload: { name: string }) =>
+    http<any>(hotelPath("/inventory/categories"), post(payload)),
+  suppliers: async (): Promise<Supplier[]> => {
+    const rows = await http<any[]>(hotelPath("/inventory/suppliers"));
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      code: row.supplier_code ?? "",
+      contactName: row.contact_name ?? "",
+      email: row.email ?? "",
+      phone: row.phone ?? "",
+      address: row.address ?? "",
+      active: Boolean(row.is_active),
+    }));
+  },
+  createSupplier: (payload: {
+    name: string;
+    supplier_code?: string | undefined;
+    contact_name?: string | undefined;
+    email?: string | undefined;
+    phone?: string | undefined;
+    address?: string | undefined;
+  }) => http<any>(hotelPath("/inventory/suppliers"), post(payload)),
+  list: async (): Promise<InventoryItem[]> => {
     if (USE_MOCKS) return mockOr("/inventory", () => m.inventory);
-    const query = buildQuery({
-      search: params.search,
-      low_stock_only: params.lowStockOnly ?? false,
-      active_only: params.activeOnly ?? true,
-      limit: params.limit ?? 200,
-      offset: params.offset ?? 0,
-    });
-    const rows = await http<InventoryRow[]>(hotelPath(`/inventory/items${query}`));
+    const rows = await http<any[]>(hotelPath("/inventory/items?limit=200"));
     return rows.map((row) => ({
       id: row.id,
       sku: row.sku ?? "",
@@ -962,8 +615,6 @@ export const inventoryService = {
       unitCost: Number(row.unit_cost ?? 0),
     }));
   },
-  categories: () => http<Array<{ id: string; name: string }>>(hotelPath("/inventory/categories")),
-  lowStock: () => http<InventoryRow[]>(hotelPath("/inventory/low-stock")),
   create: (payload: {
     name: string;
     sku?: string | undefined;
@@ -972,8 +623,7 @@ export const inventoryService = {
     minimum_quantity: number;
     unit_cost: number;
     location?: string | undefined;
-  }) =>
-    http<unknown>(hotelPath("/inventory/items"), { method: "POST", body: JSON.stringify(payload) }),
+  }) => http<any>(hotelPath("/inventory/items"), { method: "POST", body: JSON.stringify(payload) }),
   createMovement: (
     itemId: string,
     payload: {
@@ -982,19 +632,16 @@ export const inventoryService = {
       notes?: string | undefined;
     },
   ) =>
-    http<unknown>(`${hotelPath(`/inventory/items/${encodeURIComponent(itemId)}/movements`)}`, {
+    http<any>(`${hotelPath(`/inventory/items/${encodeURIComponent(itemId)}/movements`)}`, {
       method: "POST",
       body: JSON.stringify(payload),
     }),
 };
 export const financeService = {
-  summary: (period: ReportPeriod = {}) => {
+  summary: () => {
     const now = new Date();
-    const dateTo =
-      period.dateTo ??
-      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const dateFrom =
-      period.dateFrom ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+    const dateTo = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const dateFrom = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
     return http<{
       date_from: string;
       date_to: string;
@@ -1002,30 +649,77 @@ export const financeService = {
       total_expenses: number;
       net_profit: number;
       transaction_count: number;
-    }>(`${hotelPath("/finance/summary")}${buildQuery({ date_from: dateFrom, date_to: dateTo })}`);
+    }>(`${hotelPath("/finance/summary")}?date_from=${dateFrom}&date_to=${dateTo}`);
   },
-  transactions: async (params: TransactionListParams = {}): Promise<Transaction[]> => {
+  transactions: async (): Promise<Transaction[]> => {
     if (USE_MOCKS) return mockOr("/finance/transactions", () => m.transactions);
-    const query = buildQuery({
-      transaction_type: params.type,
-      category_id: params.categoryId,
-      search: params.search,
-      date_from: params.dateFrom,
-      date_to: params.dateTo,
-      limit: params.limit ?? 200,
-      offset: params.offset ?? 0,
-    });
-    const rows = await http<FinanceTransactionRow[]>(hotelPath(`/finance/transactions${query}`));
+    const rows = await http<any[]>(hotelPath("/finance/transactions?limit=200"));
     return rows.map((row) => ({
       id: row.id,
       date: String(row.transaction_date),
       description: row.description,
       category: row.category_name ?? "Uncategorized",
+      categoryId: row.category_id ?? null,
       method: row.payment_method ?? "—",
       amount: Number(row.amount),
       type: String(row.transaction_type).toLowerCase() as Transaction["type"],
     }));
   },
+  invoices: async (): Promise<Invoice[]> => {
+    const rows = await http<any[]>(`${hotelPath("/finance/invoices")}?limit=100`);
+    return rows.map((row) => ({
+      id: row.id,
+      number: row.invoice_number ?? "",
+      customerName: row.customer_name ?? "Guest",
+      customerPhone: row.customer_phone ?? "",
+      date: String(row.invoice_date ?? ""),
+      dueDate: String(row.due_date ?? ""),
+      total: Number(row.total_amount ?? 0),
+      paid: Number(row.paid_amount ?? 0),
+      balance: Number(row.balance_due ?? 0),
+      status: String(row.status ?? "Draft"),
+      currency: row.currency ?? "EGP",
+    }));
+  },
+  createInvoice: (payload: {
+    customer_id: string;
+    invoice_date: string;
+    due_date: string;
+    currency: string;
+    items: InvoiceLine[];
+    issue_immediately: boolean;
+  }) => http<any>(hotelPath("/finance/invoices"), post(payload)),
+  recordPayment: (
+    invoiceId: string,
+    payload: { amount: number; payment_method: string; transaction_reference?: string | undefined },
+  ) =>
+    http<any>(
+      hotelPath(`/finance/invoices/${encodeURIComponent(invoiceId)}/payments`),
+      post(payload),
+    ),
+  categories: () => http<any[]>(hotelPath("/finance/categories")),
+  createCategory: (payload: { name: string; category_type: "Income" | "Expense" }) =>
+    http<any>(hotelPath("/finance/categories"), post(payload)),
+  updateTransaction: (
+    id: string,
+    payload: {
+      transaction_type?: "Income" | "Expense";
+      description?: string;
+      amount?: number;
+      category_id?: string | undefined;
+      payment_method?: string | undefined;
+      reference_number?: string | undefined;
+      transaction_date?: string;
+    },
+  ) =>
+    http<any>(hotelPath(`/finance/transactions/${encodeURIComponent(id)}`), {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteTransaction: (id: string) =>
+    http<void>(hotelPath(`/finance/transactions/${encodeURIComponent(id)}`), {
+      method: "DELETE",
+    }),
   create: (payload: {
     transaction_type: "Income" | "Expense";
     description: string;
@@ -1036,17 +730,22 @@ export const financeService = {
     transaction_date: string;
     notes?: string | undefined;
   }) =>
-    http<unknown>(hotelPath("/finance/transactions"), {
+    http<any>(hotelPath("/finance/transactions"), {
       method: "POST",
       body: JSON.stringify(payload),
     }),
 };
-const reportPeriodQuery = (period: ReportPeriod = {}) =>
-  buildQuery({ date_from: period.dateFrom, date_to: period.dateTo });
+const rangeQuery = (dateFrom?: string, dateTo?: string) => {
+  const params = new URLSearchParams();
+  if (dateFrom) params.set("date_from", dateFrom);
+  if (dateTo) params.set("date_to", dateTo);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+};
 export const reportsService = {
-  overview: (period: ReportPeriod = {}) =>
-    http<ReportsOverview>(hotelPath(`/reports/overview${reportPeriodQuery(period)}`)),
-  occupancy: (period: ReportPeriod = {}) =>
+  overview: (dateFrom?: string, dateTo?: string) =>
+    http<any>(hotelPath(`/reports/overview${rangeQuery(dateFrom, dateTo)}`)),
+  occupancy: (dateFrom?: string, dateTo?: string) =>
     http<
       Array<{
         date: string;
@@ -1055,15 +754,38 @@ export const reportsService = {
         occupancy_rate: number;
         room_revenue: number;
       }>
-    >(hotelPath(`/reports/occupancy${reportPeriodQuery(period)}`)),
-  reservations: (period: ReportPeriod = {}) =>
-    http<unknown[]>(hotelPath(`/reports/reservations${reportPeriodQuery(period)}`)),
-  rooms: (period: ReportPeriod = {}) =>
-    http<unknown[]>(hotelPath(`/reports/rooms${reportPeriodQuery(period)}`)),
-  guests: (period: ReportPeriod = {}) =>
-    http<unknown[]>(hotelPath(`/reports/guests${reportPeriodQuery(period)}`)),
-  inventory: (period: ReportPeriod = {}) =>
-    http<unknown[]>(hotelPath(`/reports/inventory${reportPeriodQuery(period)}`)),
+    >(hotelPath(`/reports/occupancy${rangeQuery(dateFrom, dateTo)}`)),
+  reservations: (dateFrom?: string, dateTo?: string) =>
+    http<any[]>(hotelPath(`/reports/reservations${rangeQuery(dateFrom, dateTo)}`)),
+  guests: (dateFrom?: string, dateTo?: string) =>
+    http<
+      Array<{
+        customer_id: string;
+        full_name: string;
+        phone: string | null;
+        email: string | null;
+        nationality: string | null;
+        stay_count: number;
+        total_nights: number;
+        total_spend: number;
+        last_stay: string | null;
+      }>
+    >(hotelPath(`/reports/guests${rangeQuery(dateFrom, dateTo)}`)),
+  inventory: () =>
+    http<
+      Array<{
+        id: string;
+        name: string;
+        sku: string | null;
+        unit: string;
+        quantity: number;
+        minimum_quantity: number;
+        unit_cost: number;
+        stock_value: number;
+        is_low_stock: boolean;
+        shortage: number;
+      }>
+    >(hotelPath("/reports/inventory")),
 };
 export const hotelSettingsService = {
   get: async () => {
@@ -1072,9 +794,8 @@ export const hotelSettingsService = {
       settings: Record<string, unknown>;
       persistence_ready: boolean;
     }>(hotelPath("/settings"));
-    const currency = result.settings["currency"];
-    if (typeof window !== "undefined" && typeof currency === "string")
-      window.localStorage.setItem("hx-currency", currency);
+    if (typeof window !== "undefined" && typeof result.settings["currency"] === "string")
+      window.localStorage.setItem("hx-currency", result.settings["currency"]);
     return result;
   },
   update: async (settings: Record<string, unknown>) => {
@@ -1083,9 +804,8 @@ export const hotelSettingsService = {
       settings: Record<string, unknown>;
       persistence_ready: boolean;
     }>(hotelPath("/settings"), { method: "PUT", body: JSON.stringify({ settings }) });
-    const currency = result.settings["currency"];
-    if (typeof window !== "undefined" && typeof currency === "string")
-      window.localStorage.setItem("hx-currency", currency);
+    if (typeof window !== "undefined" && typeof result.settings["currency"] === "string")
+      window.localStorage.setItem("hx-currency", result.settings["currency"]);
     return result;
   },
   getReceptionistPermissions: () =>
@@ -1097,11 +817,9 @@ export const hotelSettingsService = {
     }),
 };
 export const tourService = {
-  packages: async (includeInactive = false): Promise<TourPackage[]> => {
+  packages: async (): Promise<TourPackage[]> => {
     if (USE_MOCKS) return mockOr("/tours/packages", () => m.tourPackages);
-    const rows = await http<TourPackageRow[]>(
-      `/tours/packages${buildQuery({ include_inactive: includeInactive || undefined })}`,
-    );
+    const rows = await http<any[]>("/tours/packages");
     return rows.map((r) => ({
       id: r.id,
       name: r.name,
@@ -1109,17 +827,14 @@ export const tourService = {
       price: Number(r.base_price),
       capacity: 0,
       rating: 0,
-      destination: r.destination ?? undefined,
+      destination: r.destination,
       description: r.description,
       isActive: r.is_active,
     }));
   },
-  departures: async (
-    params: { dateFrom?: string; dateTo?: string } = {},
-  ): Promise<TourDeparture[]> => {
+  departures: async (): Promise<TourDeparture[]> => {
     if (USE_MOCKS) return mockOr("/tours/departures", () => m.tourDepartures);
-    const query = buildQuery({ date_from: params.dateFrom, date_to: params.dateTo });
-    const rows = await http<TourDepartureRow[]>(`/tours/departures${query}`);
+    const rows = await http<any[]>("/tours/departures");
     return rows.map((r) => ({
       id: r.id,
       packageId: r.tour_package_id,
@@ -1133,10 +848,9 @@ export const tourService = {
       status: r.status,
     }));
   },
-  bookings: async (params: { limit?: number } = {}): Promise<TourBooking[]> => {
+  bookings: async (): Promise<TourBooking[]> => {
     if (USE_MOCKS) return mockOr("/tours/bookings", () => m.tourBookings);
-    const query = buildQuery({ limit: params.limit });
-    const rows = await http<TourBookingRow[]>(`/tours/bookings${query}`);
+    const rows = await http<any[]>("/tours/bookings?limit=200");
     return rows.map((r) => ({
       id: r.id,
       guestName: r.guest_name,
@@ -1153,7 +867,7 @@ export const tourService = {
     duration_days: number;
     description?: string | undefined;
     base_price: number;
-  }) => http<unknown>("/tours/packages", post(payload)),
+  }) => http("/tours/packages", post(payload)),
   updatePackage: (
     id: string,
     payload: {
@@ -1165,7 +879,7 @@ export const tourService = {
       is_active: boolean;
     },
   ) =>
-    http<unknown>(`/tours/packages/${encodeURIComponent(id)}`, {
+    http(`/tours/packages/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
@@ -1175,26 +889,18 @@ export const tourService = {
     return_date: string;
     capacity: number;
     price_per_person: number;
-  }) => http<unknown>("/tours/departures", post(payload)),
+  }) => http("/tours/departures", post(payload)),
   updateDeparture: (
     id: string,
     payload: {
-      departure_date?: string | undefined;
-      return_date?: string | undefined;
-      capacity?: number | undefined;
-      price_per_person?: number | undefined;
-      status?:
-        | "Scheduled"
-        | "Confirmed"
-        | "Boarding"
-        | "In_Progress"
-        | "Completed"
-        | "Cancelled"
-        | "Delayed"
-        | undefined;
+      departure_date?: string;
+      return_date?: string;
+      capacity?: number;
+      price_per_person?: number;
+      status?: string;
     },
   ) =>
-    http<unknown>(`/tours/departures/${encodeURIComponent(id)}`, {
+    http(`/tours/departures/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
@@ -1203,29 +909,22 @@ export const tourService = {
     customer_id: string;
     booking_number: string;
     persons_count: number;
-  }) => http<unknown>("/tours/bookings", post(payload)),
-  updateBooking: (
-    id: string,
-    payload: { persons_count?: number | undefined; customer_id?: string | undefined },
-  ) =>
-    http<unknown>(`/tours/bookings/${encodeURIComponent(id)}`, {
+  }) => http("/tours/bookings", post(payload)),
+  updateBooking: (id: string, payload: { persons_count?: number; customer_id?: string }) =>
+    http(`/tours/bookings/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
   updateBookingStatus: (id: string, status: string) =>
-    http<unknown>(
+    http(
       `/tours/bookings/${encodeURIComponent(id)}/status?new_status=${encodeURIComponent(status)}`,
       { method: "PATCH" },
     ),
 };
 export const notificationService = {
-  list: async (params: NotificationListParams = {}): Promise<NotificationItem[]> => {
+  list: async (): Promise<NotificationItem[]> => {
     if (USE_MOCKS) return mockOr("/notifications", () => m.notifications);
-    const query = buildQuery({
-      unread_only: params.unreadOnly ?? false,
-      limit: params.limit ?? 50,
-    });
-    const rows = await http<NotificationRow[]>(`/notifications${query}`);
+    const rows = await http<any[]>("/notifications");
     return rows.map((row) => ({
       id: row.id,
       title: row.title,
@@ -1297,60 +996,57 @@ export function searchMock(q: string): SearchResult[] {
   ];
 }
 export const staffService = {
-  members: () => http<StaffMemberRow[]>("/staff/members"),
+  members: () => http<any[]>("/staff/members"),
   updateMemberRole: (membershipId: string, role_code: "manager" | "receptionist") =>
-    http<unknown>(`/staff/members/${encodeURIComponent(membershipId)}/role`, {
+    http<any>(`/staff/members/${encodeURIComponent(membershipId)}/role`, {
       method: "PATCH",
       body: JSON.stringify({ role_code }),
     }),
-  invitations: () => http<StaffInvitationRow[]>("/staff/invitations"),
-  invite: (payload: {
-    email: string;
-    role_code: "manager" | "receptionist";
-    branch_id?: string | undefined;
-  }) => http<unknown>("/staff/invitations", post(payload)),
+  invitations: () => http<any[]>("/staff/invitations"),
+  invite: (payload: { email: string; role_code: "manager" | "receptionist"; branch_id?: string }) =>
+    http<any>("/staff/invitations", post(payload)),
   accept: (payload: {
     token: string;
     username: string;
     first_name: string;
     last_name: string;
     password: string;
-  }) => http<unknown>("/staff/invitations/accept", post(payload)),
+  }) => http<any>("/staff/invitations/accept", post(payload)),
 };
 export const searchService = {
   search: async (q: string): Promise<SearchResult[]> => {
     if (USE_MOCKS) return mockOr(`/search?q=${encodeURIComponent(q)}`, () => searchMock(q));
-    const raw = await http<SearchResponse>(`${hotelPath("/search")}?q=${encodeURIComponent(q)}`);
+    const raw = await http<any>(`${hotelPath("/search")}?q=${encodeURIComponent(q)}`);
     return [
-      ...(raw.guests ?? []).map((row) => ({
+      ...(raw.guests ?? []).map((row: any) => ({
         id: row.id,
         kind: "guest" as const,
         title: row.full_name,
         subtitle: row.phone ?? row.email ?? "Guest",
         to: "/guests",
       })),
-      ...(raw.reservations ?? []).map((row) => ({
+      ...(raw.reservations ?? []).map((row: any) => ({
         id: row.id,
         kind: "reservation" as const,
         title: row.booking_number,
         subtitle: row.customer_name,
         to: "/reservations",
       })),
-      ...(raw.rooms ?? []).map((row) => ({
+      ...(raw.rooms ?? []).map((row: any) => ({
         id: row.id,
         kind: "room" as const,
         title: `Room ${row.room_number}`,
         subtitle: row.status,
         to: "/rooms",
       })),
-      ...(raw.tours ?? []).map((row) => ({
+      ...(raw.tours ?? []).map((row: any) => ({
         id: row.id,
         kind: "tour" as const,
         title: row.name,
-        subtitle: `${row.destination ?? ""}${row.next_departure ? ` · ${row.next_departure}` : ""}`,
+        subtitle: `${row.destination}${row.next_departure ? ` · ${row.next_departure}` : ""}`,
         to: "/tours",
       })),
-      ...(raw.finance ?? []).map((row) => ({
+      ...(raw.finance ?? []).map((row: any) => ({
         id: row.id,
         kind: "finance" as const,
         title: row.reference_number || row.description,

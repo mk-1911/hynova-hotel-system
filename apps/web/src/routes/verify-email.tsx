@@ -1,19 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Loader2, MailCheck, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { Loader2, MailCheck, CheckCircle2, ShieldCheck, KeyRound, Languages, Moon, Sun } from "lucide-react";
 import { AuthLayout } from "@/components/app/auth-layout";
 import { FormError } from "@/components/app/form-field";
 import { Button } from "@/components/ui/button";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { authService } from "@/services/api";
-import { errorMessage } from "@/services/http";
-import { useSession } from "@/lib/session";
+import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
-import { LocalizedTree } from "@/lib/arabic-ui";
+import { useTheme } from "@/lib/theme";
+import { authService } from "@/services/api";
+import { useSession } from "@/lib/session";
 import { pageHead } from "@/lib/head";
-
-/** Matches the backend OTP lifetime (5 minutes). */
-const OTP_TTL_SECONDS = 5 * 60;
 
 export const Route = createFileRoute("/verify-email")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -24,158 +20,140 @@ export const Route = createFileRoute("/verify-email")({
   component: Verify,
 });
 
-function formatCountdown(totalSeconds: number) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
-
 function Verify() {
   const { email, challengeId } = Route.useSearch();
-  const { lang, tx } = useI18n();
   const navigate = useNavigate();
   const { setUser } = useSession();
-
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(OTP_TTL_SECONDS);
-
-  const expired = secondsLeft === 0;
-
-  useEffect(() => {
-    if (done) return;
-
-    const timer = window.setInterval(() => {
-      setSecondsLeft((previous) => Math.max(0, previous - 1));
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [done]);
-
-  useEffect(() => {
-    if (!done) return;
-
-    const timer = window.setTimeout(() => {
-      void navigate({ to: "/dashboard" });
-    }, 700);
-
-    return () => window.clearTimeout(timer);
-  }, [done, navigate]);
-
   const submit = async () => {
-    if (loading || expired) return;
-
     if (!challengeId) {
-      setError(
-        lang === "ar"
-          ? "جلسة التحقق غير موجودة. ارجع إلى تسجيل الدخول."
-          : "Your verification session is missing. Return to sign in.",
-      );
+      setError("Your verification session is missing. Return to sign in.");
       return;
     }
-
     if (code.length !== 6) {
-      setError(lang === "ar" ? "أدخل الأرقام الستة كاملة" : "Enter all 6 digits");
+      setError("Enter all 6 digits");
       return;
     }
-
     setError(null);
     setLoading(true);
-
     try {
       const user = await authService.verifyOtp(challengeId, code);
-
       setUser(user);
       setDone(true);
+      setTimeout(() => navigate({ to: "/dashboard" }), 700);
     } catch (cause) {
-      setError(errorMessage(cause, tx("Verification failed")));
+      setError(cause instanceof Error ? cause.message : "Verification failed");
     } finally {
       setLoading(false);
     }
   };
-
+  if (done)
+    return (
+      <AuthLayout title="You're signed in" subtitle="Your Hotelix workspace is ready.">
+        <div className="flex items-center gap-3 rounded-lg border border-success/30 bg-success/5 p-4 text-sm text-success">
+          <CheckCircle2 className="h-5 w-5" />
+          Verification complete.
+        </div>
+      </AuthLayout>
+    );
   return (
-    <LocalizedTree lang={lang}>
-      <AuthLayout
-        title={done ? tx("You're signed in") : tx("Verify your sign-in")}
-        subtitle={
-          done
-            ? tx("Your Hotelix workspace is ready.")
-            : `${tx("We sent a 6-digit code to the account email for")} ${email || tx("your account")}.`
-        }
-        footer={
-          !done ? (
-            <Link to="/login" className="hover:underline">
-              {tx("Back to sign in")}
-            </Link>
-          ) : undefined
-        }
-      >
-        {done ? (
-          <div className="flex items-center gap-3 rounded-lg border border-success/30 bg-success/5 p-4 text-sm text-success">
-            <CheckCircle2 className="h-5 w-5 shrink-0" />
-            {tx("Verification complete.")}
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <div className="space-y-1.5 rounded-lg bg-accent px-4 py-3 text-sm text-accent-foreground">
-              <p className="flex items-center gap-3">
-                <MailCheck className="h-4 w-4 shrink-0" />
-                {tx("The code expires in 5 minutes and can only be used once.")}
-              </p>
-              <p className="ps-7 text-xs">
-                {expired ? (
-                  tx("This code has expired. Sign in again to request a new one.")
-                ) : (
-                  <>
-                    {tx("Expires in")}{" "}
-                    <span dir="ltr" className="font-medium tabular-nums">
-                      {formatCountdown(secondsLeft)}
-                    </span>
-                  </>
-                )}
-              </p>
-            </div>
-
-            <FormError message={error} />
-
-            <div role="group" aria-label={tx("Six-digit verification code")}>
-              <InputOTP
+    <main className="relative flex min-h-screen items-center justify-center bg-background px-5 py-10">
+      <div className="absolute end-4 top-4 flex gap-1">
+        <OtpPreferences />
+      </div>
+      <section className="w-full max-w-[460px] animate-in fade-in slide-in-from-bottom-2 rounded-[22px] border border-gold/30 bg-card px-8 py-12 text-center shadow-[0_24px_70px_rgba(17,28,50,0.09)] duration-500 sm:px-11">
+        <div className="mx-auto mb-6 flex h-[68px] w-[68px] items-center justify-center rounded-[20px] border border-gold/30 bg-gold/10 text-gold">
+          <ShieldCheck className="h-7 w-7" />
+        </div>
+        <span className="mb-3 block text-[0.69rem] font-extrabold uppercase tracking-[0.17em] text-gold">
+          Security verification
+        </span>
+        <h1 className="font-display text-3xl font-semibold leading-snug text-foreground">
+          Verify your sign-in
+        </h1>
+        <p className="mx-auto mb-8 mt-3 max-w-[340px] text-sm leading-relaxed text-muted-foreground">
+          {`We sent a 6-digit code to the account email for ${email || "your account"}.`}
+        </p>
+        <form
+          className="space-y-5 text-start"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
+          <div className="space-y-2.5">
+            <Label htmlFor="otp-code" className="text-sm font-bold">
+              Verification code
+            </Label>
+            {/* dir="ltr" on the wrapper and the input keeps digits in typed order in Arabic (RTL) mode. */}
+            <div
+              dir="ltr"
+              className="flex min-h-[60px] items-center gap-3 rounded-xl border border-input bg-muted/40 px-4 text-gold transition focus-within:border-gold focus-within:bg-background focus-within:ring-4 focus-within:ring-gold/15"
+            >
+              <KeyRound className="h-[18px] w-[18px] shrink-0" />
+              <input
+                id="otp-code"
+                dir="ltr"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
                 maxLength={6}
                 value={code}
-                onChange={setCode}
-                onComplete={() => void submit()}
-                containerClassName="justify-center"
-                dir="ltr"
+                onChange={(event) => {
+                  setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
+                  setError(null);
+                }}
+                onPaste={(event) => {
+                  event.preventDefault();
+                  const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                  setCode(pasted);
+                  setError(null);
+                }}
+                placeholder="000000"
+                aria-label="Verification code"
+                aria-invalid={!!error}
                 autoFocus
-                disabled={expired || loading}
-                aria-label={tx("Six-digit verification code")}
-              >
-                <InputOTPGroup>
-                  {Array.from({ length: 6 }, (_, index) => (
-                    <InputOTPSlot key={index} index={index} className="h-12 w-12 text-lg" />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
+                className="h-14 w-full min-w-0 border-0 bg-transparent p-0 text-center font-mono text-2xl font-bold tracking-[0.45em] text-foreground outline-none placeholder:text-muted-foreground/40"
+                style={{ direction: "ltr", unicodeBidi: "plaintext" }}
+              />
             </div>
-
-            <Button
-              className="h-11 w-full"
-              onClick={() => void submit()}
-              disabled={loading || code.length !== 6 || expired}
-            >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {tx("Verify and sign in")}
-            </Button>
-
-            <p className="text-center text-sm text-muted-foreground">
-              {tx("If the code expires, return to sign in and request a new one.")}
-            </p>
           </div>
-        )}
-      </AuthLayout>
-    </LocalizedTree>
+          <FormError message={error} />
+          <Button type="submit" className="h-12 w-full" disabled={loading || code.length !== 6}>
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}Verify and sign in
+          </Button>
+        </form>
+        <p className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+          <MailCheck className="h-3.5 w-3.5" />
+          The code expires in 5 minutes and can only be used once.
+        </p>
+        <Link
+          to="/login"
+          className="mt-6 inline-block text-sm text-muted-foreground hover:text-foreground hover:underline"
+        >
+          Back to sign in
+        </Link>
+      </section>
+    </main>
+  );
+}
+
+function OtpPreferences() {
+  const { lang, setLang } = useI18n();
+  const { theme, toggle } = useTheme();
+  return (
+    <>
+      <Button variant="ghost" size="sm" onClick={() => setLang(lang === "en" ? "ar" : "en")}>
+        <Languages className="h-4 w-4" />
+        {lang === "en" ? "عربي" : "EN"}
+      </Button>
+      <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
+        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      </Button>
+    </>
   );
 }

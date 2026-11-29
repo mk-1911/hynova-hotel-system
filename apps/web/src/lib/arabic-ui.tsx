@@ -1,12 +1,7 @@
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
-/**
- * Exact UI translations only.
- * User-entered names, descriptions, property names and other dynamic data
- * should not be translated.
- */
+// Exact UI copy only. Dynamic guest/property data is deliberately not translated.
 const ARABIC_UI: Record<string, string> = {
-  // Authentication and invitations
   "Page not found": "الصفحة غير موجودة",
   "Already have an account?": "لديك حساب بالفعل؟",
   "Sign in": "تسجيل الدخول",
@@ -32,13 +27,9 @@ const ARABIC_UI: Record<string, string> = {
   "Password updated successfully.": "تم تحديث كلمة المرور بنجاح.",
   "Continue to sign in": "متابعة إلى تسجيل الدخول",
   "Update password": "تحديث كلمة المرور",
-  "Create Hotelix account": "إنشاء حساب Hotelix",
-  "Welcome to Hotelix": "مرحبًا بك في Hotelix",
-  "A smarter hospitality experience": "تجربة ضيافة أكثر ذكاءً",
-
-  // Tours
   Packages: "الباقات",
   Departures: "مواعيد الانطلاق",
+  Bookings: "الحجوزات",
   "Create tour package": "إنشاء باقة سياحية",
   "Package name": "اسم الباقة",
   Destination: "الوجهة",
@@ -66,17 +57,13 @@ const ARABIC_UI: Record<string, string> = {
   "Booking reference": "مرجع الحجز",
   Persons: "عدد الأشخاص",
   "Create booking": "إنشاء الحجز",
-  "Edit guests": "تعديل عدد النزلاء",
-  Guide: "المرشد",
-  Seats: "المقاعد",
-
-  // Profile and security
   Confirm: "تأكيد",
   Cancel: "إلغاء",
   "Current password": "كلمة المرور الحالية",
   "First name": "الاسم الأول",
   "Last name": "اسم العائلة",
   Username: "اسم المستخدم",
+  "Room type": "نوع الغرفة",
   "Upload photo": "رفع صورة",
   "PNG, JPEG or WebP · Maximum 2 MB": "PNG أو JPEG أو WebP · الحد الأقصى 2 ميجابايت",
   "Save personal information": "حفظ المعلومات الشخصية",
@@ -97,29 +84,6 @@ const ARABIC_UI: Record<string, string> = {
   "No active sessions found.": "لا توجد جلسات نشطة.",
   Current: "الحالية",
   Revoke: "إنهاء الجلسة",
-  "Account identity": "هوية الحساب",
-  "Active sessions": "الجلسات النشطة",
-  "Personal information": "المعلومات الشخصية",
-  "Profile & security": "الملف الشخصي والأمان",
-  "Manage your identity, sign-in details and active devices.":
-    "إدارة هويتك وبيانات تسجيل الدخول والأجهزة النشطة.",
-  "Your session expired. Sign in again to continue.":
-    "انتهت صلاحية الجلسة. سجّل الدخول مرة أخرى للمتابعة.",
-  "Expires in": "ينتهي في",
-  "This code has expired. Sign in again to request a new one.":
-    "انتهت صلاحية الرمز. سجّل الدخول مرة أخرى واطلب رمزًا جديدًا.",
-  "Six-digit verification code": "رمز تحقق مكوّن من 6 أرقام",
-  "Workspace created": "تم إنشاء مساحة العمل",
-  "Your organization and first property are ready.": "تم إنشاء المؤسسة الخاصة بك وممتلكها.",
-  "Use this email to sign in and receive a one-time verification code.":
-    "استخدم هذا البريد الإلكتروني لتسجيل الدخول واستلام رمز تحقق لمرة واحدة.",
-  "Your Hotelix workspace is ready.": "فريق عملك جاهز.",
-  "We sent a 6-digit code to the account email for":
-    "أرسل لك رمز تحقق مكوّن من 6 أرقام إلى بريد حسابك",
-  "Verification failed": "فشل التحقق",
-  "Sign in failed": "فشل تسجيل الدخول",
-
-  // Property settings
   "Property name": "اسم المنشأة",
   Address: "العنوان",
   "Check-in time": "موعد تسجيل الوصول",
@@ -133,98 +97,38 @@ const ARABIC_UI: Record<string, string> = {
   "Right-to-left layout": "تخطيط من اليمين إلى اليسار",
   Done: "تم",
   "Permission required": "الصلاحية مطلوبة",
-  "Loading saved property settings…": "جارٍ تحميل إعدادات المنشأة المحفوظة…",
-  "Read-only access. A user with settings.manage permission is required to change these values.":
-    "صلاحية عرض فقط. يلزم مستخدم لديه صلاحية settings.manage لتغيير هذه القيم.",
-  "Configure this property, control receptionist access and personalize the interface.":
-    "إعداد المنشأة والتحكم في صلاحيات الاستقبال وتخصيص الواجهة.",
-
-  // Dashboard and front desk
   Arrivals: "القادمون",
+  Floor: "الطابق",
+  "Mark all as read": "تحديد الكل كمقروء",
   "Recent days": "الأيام الأخيرة",
   "Weekly occupancy": "الإشغال الأسبوعي",
   "Nothing scheduled.": "لا توجد مواعيد مجدولة.",
   From: "ابتداءً من",
   "/night": "/لليلة",
   "Export occupancy CSV": "تصدير بيانات الإشغال CSV",
-  "A real-time board of every room, grouped by floor.": "لوحة مباشرة لجميع الغرف مصنفة حسب الطابق.",
-  "Live operational and financial figures from the selected property.":
-    "المؤشرات التشغيلية والمالية المباشرة للمنشأة المحددة.",
-  "Process today's arrivals and departures in a single flow.":
-    "إدارة وصول ومغادرة اليوم من خلال شاشة واحدة.",
-  "Front office · Today": "مكتب الاستقبال · اليوم",
-  "Front office": "مكتب الاستقبال",
-  "Front desk": "مكتب الاستقبال",
-  "Overview · Today": "نظرة عامة · اليوم",
-  "Today at a glance": "ملخص اليوم",
-  "Daily occupancy": "الإشغال اليومي",
-  "Daily room revenue": "إيرادات الغرف اليومية",
-  "Room availability": "توفر الغرف",
-  "Quick actions": "إجراءات سريعة",
-  "Available rooms": "الغرف المتاحة",
-  "Today's arrivals": "وصول اليوم",
-  "Today's departures": "مغادرة اليوم",
-  "Pending check-ins": "تسجيلات الوصول المعلقة",
-  "Current guests": "النزلاء الحاليون",
-  "Recent reservations": "أحدث الحجوزات",
-  "New reservation": "حجز جديد",
-  "Check-in & check-out": "تسجيل الوصول والمغادرة",
-  "Nothing here": "لا توجد بيانات هنا",
-  "Every room, its type, rate and live operational status.":
-    "جميع الغرف وأنواعها وأسعارها وحالتها التشغيلية المباشرة.",
   "Choose a room type before saving.": "اختر نوع الغرفة قبل الحفظ.",
-
-  // Reservations and guests
-  Guests: "النزلاء",
-  "Profiles, preferences and lifetime value for every guest.":
-    "ملفات النزلاء وتفضيلاتهم والقيمة الإجمالية لكل نزيل.",
-  "Search, filter and manage every booking across direct and OTA channels.":
-    "البحث عن الحجوزات وتصفيتها وإدارتها عبر القنوات المباشرة ومنصات الحجز.",
-  "Choose dates and a genuinely available room. The booking is saved to Hotelix.":
-    "اختر التواريخ وغرفة متاحة فعليًا. سيتم حفظ الحجز في Hotelix.",
-  "Create reservation": "إنشاء حجز",
-  Booking: "الحجز",
-  Bookings: "الحجوزات",
-  Stay: "الإقامة",
-  Stays: "الإقامات",
-  "Last stay": "آخر إقامة",
-
-  // Finance and reports
+  Save: "حفظ",
+  "Transaction type": "نوع المعاملة",
   Income: "إيراد",
   Expense: "مصروف",
-  "Transaction type": "نوع المعاملة",
-  "Cash flow, revenue streams and every transaction in one ledger.":
-    "التدفقات النقدية ومصادر الإيرادات وجميع المعاملات في سجل واحد.",
-  "Recent transactions by category": "أحدث المعاملات حسب الفئة",
-  "Booked value": "قيمة الحجوزات",
-  Revenue: "الإيرادات",
-  Amount: "المبلغ",
-  Method: "طريقة الدفع",
-  Category: "الفئة",
-  "Operational and financial reporting.": "التقارير التشغيلية والمالية.",
-  "There is no occupancy data to export": "لا توجد بيانات إشغال لتصديرها",
-  "Income this month": "الإيرادات هذا الشهر",
-  "Expenses this month": "المصروفات هذا الشهر",
-  "Net this month": "صافي هذا الشهر",
-  "Net profit": "صافي الربح",
-  "Low-stock items": "الأصناف منخفضة المخزون",
-  "Tracked items": "الأصناف المسجلة",
-  "Below reorder level": "أقل من حد إعادة الطلب",
-  "Stock value": "قيمة المخزون",
-  "Posted finance transactions": "المعاملات المالية المسجلة",
-  "Current reporting period": "الفترة الحالية للتقارير",
-  "Selected reporting period": "الفترة المحددة للتقارير",
-  "active inventory items": "أصناف مخزون نشطة",
-  Reservations: "الحجوزات",
-  "Active guests": "النزلاء النشطون",
-
-  // Inventory and warehouses
+  Adjust: "تسوية",
   "Movement type": "نوع الحركة",
   "Stock in": "إضافة مخزون",
   "Stock out": "صرف مخزون",
   Adjustment: "تسوية مخزون",
-  Adjust: "تسوية",
   "Record movement": "تسجيل الحركة",
+  "Check-in managed": "يتم التحكم في تسجيل الوصول",
+  Status: "الحالة",
+  "Room status": "حالة الغرفة",
+  "Occupied status is controlled by the reservation check-in workflow.":
+    "تتم إدارة حالة الإشغال من خلال إجراء تسجيل وصول الحجز.",
+  "Operational status": "الحالة التشغيلية",
+  Available: "متاحة",
+  Reserved: "محجوزة",
+  Cleaning: "قيد التنظيف",
+  Maintenance: "صيانة",
+  "Out of service": "خارج الخدمة",
+  "Update status": "تحديث الحالة",
   "Warehouse name": "اسم المستودع",
   Location: "الموقع",
   "Add warehouse": "إضافة مستودع",
@@ -243,17 +147,6 @@ const ARABIC_UI: Record<string, string> = {
   "Select product": "اختر الصنف",
   Movement: "الحركة",
   Quantity: "الكمية",
-  "Stock level": "مستوى المخزون",
-  "Stock movement": "حركة المخزون",
-  "Linen, amenities, minibar and maintenance stock with reorder alerts.":
-    "مخزون المفروشات والمستلزمات والميني بار والصيانة مع تنبيهات إعادة الطلب.",
-  "Unit cost": "تكلفة الوحدة",
-  "In stock": "متوفر",
-  Reorder: "إعادة طلب",
-  Item: "الصنف",
-  "Search item or SKU…": "ابحث عن الصنف أو رمز SKU…",
-
-  // Staff and permissions
   "Email address": "البريد الإلكتروني",
   Role: "الدور الوظيفي",
   "Team members": "أعضاء الفريق",
@@ -266,6 +159,7 @@ const ARABIC_UI: Record<string, string> = {
   "Team access": "إدارة الفريق",
   "Invite a manager or receptionist to this branch. Invitations expire after seven days and can only be accepted once.":
     "ادعُ مديرًا أو موظف استقبال إلى هذا الفرع. تنتهي الدعوة خلال سبعة أيام ويمكن قبولها مرة واحدة فقط.",
+  "Edit guests": "تعديل عدد النزلاء",
   Accepted: "مقبولة",
   Expired: "منتهية الصلاحية",
   You: "أنت",
@@ -274,94 +168,128 @@ const ARABIC_UI: Record<string, string> = {
   "Sending…": "جارٍ الإرسال…",
   Manager: "مدير",
   Receptionist: "موظف استقبال",
-  "Receptionist permissions": "صلاحيات موظف الاستقبال",
-
-  // Branding and navigation
   Hotelix: "Hotelix",
   "Hospitality, orchestrated": "إدارة ضيافة متناغمة",
-  "HOSPITALITY, ORCHESTRATED": "الضيافة بتناغم واحترافية",
-  "Every detail matters.": "كل تفصيل يصنع الفرق.",
-  "Make every stay exceptional.": "اجعل كل إقامة تجربة استثنائية.",
-  "A more thoughtful way to manage your property, serve your guests, and bring every part of your hotel operation together.":
-    "طريقة أكثر تطورًا لإدارة منشأتك وخدمة نزلائك وربط جميع جوانب عمليات الفندق.",
-  "All rights reserved.": "جميع الحقوق محفوظة.",
-  "Elegant hotel interior": "تصميم داخلي أنيق لفندق",
-  "Hotelix PMS · v3.0": "نظام Hotelix لإدارة الفنادق · الإصدار 3.0",
-  "Every arrival, every room and every night — composed with the care of a five-star concierge.":
-    "كل وصول وكل غرفة وكل ليلة — تُدار بعناية تليق بخدمة فندقية من فئة خمس نجوم.",
-  "Trusted by 340+ independent and boutique hotels.":
-    "تحظى بثقة أكثر من 340 فندقًا مستقلًا وفندقًا بوتيكيًا.",
-  Navigation: "قائمة التنقل",
+  "No results match your filters": "لا توجد نتائج تطابق عوامل التصفية",
+  "Clear filters": "مسح عوامل التصفية",
+  Previous: "السابق",
+  Next: "التالي",
+  More: "المزيد",
+  "More pages": "صفحات إضافية",
   Sidebar: "الشريط الجانبي",
   "Toggle Sidebar": "إظهار أو إخفاء الشريط الجانبي",
   "Displays the mobile sidebar.": "يعرض الشريط الجانبي على الهاتف.",
   "Open navigation": "فتح قائمة التنقل",
-  "Main navigation": "قائمة التنقل الرئيسية",
-  "Your property": "منشأتك",
-  "Select property": "اختر المنشأة",
-  Property: "المنشأة",
-  "Property switched successfully": "تم التبديل إلى المنشأة بنجاح",
-  "Could not switch property. Please try again.": "تعذر التبديل إلى المنشأة. حاول مرة أخرى.",
-  Version: "الإصدار",
-  "Light theme": "المظهر الفاتح",
-  "Dark theme": "المظهر الداكن",
-  "Switch to light theme": "التبديل إلى المظهر الفاتح",
-  "Switch to dark theme": "التبديل إلى المظهر الداكن",
-  "Hide password": "إخفاء كلمة المرور",
-  "Show password": "إظهار كلمة المرور",
   Search: "بحث",
-  "Search your property": "ابحث داخل منشأتك",
-  "Search guests, reservations, rooms, tours, and financial records.":
-    "ابحث عن النزلاء والحجوزات والغرف والجولات والسجلات المالية.",
-  "Search guests, reservations, rooms, tours…": "ابحث عن النزلاء والحجوزات والغرف والجولات…",
-  "Start typing to search": "ابدأ الكتابة للبحث",
-  "Try a guest name, reservation code, room number, tour or finance reference.":
-    "جرّب اسم نزيل أو رمز حجز أو رقم غرفة أو جولة أو مرجعًا ماليًا.",
   "Searching…": "جارٍ البحث…",
-  "Search failed. Please try again.": "فشل البحث. حاول مرة أخرى.",
   "No matches for": "لا توجد نتائج لـ",
-  "No matches found for": "لا توجد نتائج مطابقة لـ",
+  Amount: "المبلغ",
+  "Booked value": "قيمة الحجوزات",
+  Booking: "الحجز",
+  Category: "الفئة",
+  Country: "الدولة",
+  Date: "التاريخ",
+  Guide: "المرشد",
+  Item: "الصنف",
+  "Last stay": "آخر إقامة",
+  Method: "طريقة الدفع",
+  Package: "الباقة",
+  Phone: "الهاتف",
+  Rate: "السعر",
+  Room: "الغرفة",
+  Seats: "المقاعد",
+  Stay: "الإقامة",
+  Stays: "الإقامات",
+  "Stock level": "مستوى المخزون",
+  "Stock movement": "حركة المخزون",
+  Tier: "الفئة",
+  Total: "الإجمالي",
+  Type: "النوع",
+  "Unit cost": "تكلفة الوحدة",
+  Guests: "النزلاء",
+  "A real-time board of every room, grouped by floor.": "لوحة مباشرة لجميع الغرف مصنفة حسب الطابق.",
+  "Cash flow, revenue streams and every transaction in one ledger.":
+    "التدفقات النقدية ومصادر الإيرادات وجميع المعاملات في سجل واحد.",
+  "Categories, guest capacity and nightly base rates.":
+    "الفئات وسعة النزلاء والأسعار الأساسية لليلة.",
+  "Configure this property, control receptionist access and personalize the interface.":
+    "إعداد المنشأة والتحكم في صلاحيات الاستقبال وتخصيص الواجهة.",
+  "Curated excursions — manage packages, scheduled departures and guest bookings.":
+    "الرحلات المختارة — إدارة الباقات ومواعيد الانطلاق وحجوزات النزلاء.",
+  "Every room, its type, rate and live operational status.":
+    "جميع الغرف وأنواعها وأسعارها وحالتها التشغيلية المباشرة.",
+  "Everything that happened across your property.": "كل ما يحدث داخل منشأتك.",
   "Find any guest, reservation, room or tour.": "ابحث عن أي نزيل أو حجز أو غرفة أو جولة.",
-  Everywhere: "كل الأقسام",
-  Inbox: "صندوق الوارد",
-  "All clear": "كل شيء على ما يرام",
-  "No notifications": "لا توجد إشعارات",
-  "Mark all as read": "تحديد الكل كمقروء",
-  "View all": "عرض الكل",
-  Management: "الإدارة",
-  Operations: "العمليات",
-  Relationships: "علاقات النزلاء",
-  Experiences: "التجارب",
+  "Linen, amenities, minibar and maintenance stock with reorder alerts.":
+    "مخزون المفروشات والمستلزمات والميني بار والصيانة مع تنبيهات إعادة الطلب.",
+  "Live operational and financial figures from the selected property.":
+    "المؤشرات التشغيلية والمالية المباشرة للمنشأة المحددة.",
+  "Manage your identity, sign-in details and active devices.":
+    "إدارة هويتك وبيانات تسجيل الدخول والأجهزة النشطة.",
+  "Process today's arrivals and departures in a single flow.":
+    "إدارة وصول ومغادرة اليوم من خلال شاشة واحدة.",
+  "Profiles, preferences and lifetime value for every guest.":
+    "ملفات النزلاء وتفضيلاتهم والقيمة الإجمالية لكل نزيل.",
+  "Search, filter and manage every booking across direct and OTA channels.":
+    "البحث عن الحجوزات وتصفيتها وإدارتها عبر القنوات المباشرة ومنصات الحجز.",
   Account: "الحساب",
   Analytics: "التحليلات",
+  Everywhere: "كل الأقسام",
+  Experiences: "التجارب",
+  "Front office · Today": "مكتب الاستقبال · اليوم",
+  "Front office": "مكتب الاستقبال",
+  Inbox: "صندوق الوارد",
   Live: "مباشر",
-
-  // Shared UI
-  Save: "حفظ",
+  Management: "الإدارة",
+  Operations: "العمليات",
+  "Overview · Today": "نظرة عامة · اليوم",
+  Property: "المنشأة",
+  Relationships: "علاقات النزلاء",
+  "Account identity": "هوية الحساب",
+  "Active sessions": "الجلسات النشطة",
+  "All clear": "كل شيء على ما يرام",
+  Appearance: "المظهر",
+  "Change email address": "تغيير البريد الإلكتروني",
+  "Change password": "تغيير كلمة المرور",
+  "Change phone number": "تغيير رقم الهاتف",
+  "Change username": "تغيير اسم المستخدم",
+  "Check-in & check-out": "تسجيل الوصول والمغادرة",
+  "Daily occupancy": "الإشغال اليومي",
+  "Daily room revenue": "إيرادات الغرف اليومية",
+  "Front desk": "مكتب الاستقبال",
+  "Nothing here": "لا توجد بيانات هنا",
+  "Personal information": "المعلومات الشخصية",
+  "Profile & security": "الملف الشخصي والأمان",
+  "Quick actions": "إجراءات سريعة",
+  "Recent transactions by category": "أحدث المعاملات حسب الفئة",
+  "Receptionist permissions": "صلاحيات موظف الاستقبال",
+  "Room availability": "توفر الغرف",
+  "Start typing to search": "ابدأ الكتابة للبحث",
+  "Today at a glance": "ملخص اليوم",
+  Revenue: "الإيرادات",
+  "Occupancy rate": "نسبة الإشغال",
+  "Available rooms": "الغرف المتاحة",
+  "Today's arrivals": "وصول اليوم",
+  "Today's departures": "مغادرة اليوم",
+  "Pending check-ins": "تسجيلات الوصول المعلقة",
+  "Current guests": "النزلاء الحاليون",
+  "Recent reservations": "أحدث الحجوزات",
+  "New reservation": "حجز جديد",
+  "No notifications": "لا توجد إشعارات",
+  "View all": "عرض الكل",
+  Rows: "الصفوف",
+  All: "الكل",
+  of: "من",
+  "Search guests, reservations, rooms, tours…": "ابحث عن النزلاء والحجوزات والغرف والجولات…",
+  "Try a different search term or adjust the filters.": "جرّب كلمة بحث أخرى أو عدّل عوامل التصفية.",
+  "Loading…": "جارٍ التحميل…",
+  "Saving…": "جارٍ الحفظ…",
   Create: "إنشاء",
   Edit: "تعديل",
   Delete: "حذف",
   Close: "إغلاق",
   Filter: "تصفية",
   Export: "تصدير",
-  Previous: "السابق",
-  Next: "التالي",
-  More: "المزيد",
-  "More pages": "صفحات إضافية",
-  Rows: "الصفوف",
-  All: "الكل",
-  of: "من",
-  Date: "التاريخ",
-  Type: "النوع",
-  Status: "الحالة",
-  Room: "الغرفة",
-  "Room type": "نوع الغرفة",
-  Rate: "السعر",
-  Total: "الإجمالي",
-  Phone: "الهاتف",
-  Email: "البريد الإلكتروني",
-  Country: "الدولة",
-  Floor: "الطابق",
   Pending: "قيد الانتظار",
   Confirmed: "مؤكد",
   Cancelled: "ملغي",
@@ -372,129 +300,682 @@ const ARABIC_UI: Record<string, string> = {
   "Checked in": "تم تسجيل الوصول",
   "Checked out": "تم تسجيل المغادرة",
   Occupied: "مشغولة",
-  Available: "متاحة",
-  Reserved: "محجوزة",
-  Cleaning: "قيد التنظيف",
-  Maintenance: "صيانة",
-  "Out of service": "خارج الخدمة",
   Low: "منخفض",
-  "Loading…": "جارٍ التحميل…",
-  "Saving…": "جارٍ الحفظ…",
-  "Clear filters": "مسح عوامل التصفية",
-  "No results match your filters": "لا توجد نتائج تطابق عوامل التصفية",
-  "Try a different search term or adjust the filters.": "جرّب كلمة بحث أخرى أو عدّل عوامل التصفية.",
-
-  // Page descriptions
-  "Categories, guest capacity and nightly base rates.":
-    "الفئات وسعة النزلاء والأسعار الأساسية لليلة.",
-  "Curated excursions — manage packages, scheduled departures and guest bookings.":
-    "الرحلات المختارة — إدارة الباقات ومواعيد الانطلاق وحجوزات النزلاء.",
-  "Everything that happened across your property.": "كل ما يحدث داخل منشأتك.",
+  "In stock": "متوفر",
+  Reorder: "إعادة طلب",
+  "Create Hotelix account": "إنشاء حساب Hotelix",
+  Navigation: "قائمة التنقل",
+  Email: "البريد الإلكتروني",
+  "Room ": "الغرفة ",
+  " status": " الحالة",
+  "Floor ": "الطابق ",
+  "min ": "الحد الأدنى ",
+  "Current quantity: ": "الكمية الحالية: ",
+  ". Stock cannot be reduced below zero.": ". لا يمكن خفض المخزون إلى أقل من صفر.",
+  "No matches for ": "لا توجد نتائج لـ ",
+  Standard: "قياسي",
+  "Loading saved property settings…": "جارٍ تحميل إعدادات المنشأة المحفوظة…",
+  "Read-only access. A user with settings.manage permission is required to change these values.":
+    "صلاحية عرض فقط. يلزم مستخدم لديه صلاحية settings.manage لتغيير هذه القيم.",
+  "Hotelix PMS · v3.0": "نظام Hotelix لإدارة الفنادق · الإصدار 3.0",
+  "Every arrival, every room and every night — composed with the care of a five-star concierge.":
+    "كل وصول وكل غرفة وكل ليلة — تُدار بعناية تليق بخدمة فندقية من فئة خمس نجوم.",
+  "Trusted by 340+ independent and boutique hotels.":
+    "تحظى بثقة أكثر من 340 فندقًا مستقلًا وفندقًا بوتيكيًا.",
+  "Try a guest name, reservation code, room number, tour or finance reference.":
+    "جرّب اسم نزيل أو رمز حجز أو رقم غرفة أو جولة أو مرجعًا ماليًا.",
+  "Choose dates and a genuinely available room. The booking is saved to Hotelix.":
+    "اختر التواريخ وغرفة متاحة فعليًا. سيتم حفظ الحجز في Hotelix.",
+  "Create reservation": "إنشاء حجز",
+  Invoices: "الفواتير",
+  "New invoice": "فاتورة جديدة",
+  "Invoice date": "تاريخ الفاتورة",
+  "Due date": "تاريخ الاستحقاق",
+  "Invoice lines": "بنود الفاتورة",
+  "Add line": "إضافة بند",
+  Qty: "الكمية",
+  "Unit price": "سعر الوحدة",
+  "Tax %": "نسبة الضريبة",
+  "Remove line": "حذف البند",
+  "Estimated total": "الإجمالي التقديري",
+  "Create invoice": "إنشاء الفاتورة",
+  "Record payment": "تسجيل دفعة",
+  "Payment for": "دفعة للفاتورة",
+  "Balance due": "المبلغ المستحق",
+  "Payment method": "طريقة الدفع",
+  "Transaction reference": "مرجع العملية",
+  Optional: "اختياري",
+  "Optional bank or gateway reference": "مرجع بنكي أو مرجع بوابة الدفع (اختياري)",
+  Invoice: "الفاتورة",
+  Due: "الاستحقاق",
+  Paid: "المدفوع",
+  Balance: "الرصيد",
+  "Search invoices…": "ابحث في الفواتير…",
+  "No invoices yet": "لا توجد فواتير بعد",
+  Draft: "مسودة",
+  Issued: "صادرة",
+  "Partially Paid": "مدفوعة جزئياً",
+  Voided: "ملغاة",
+  "Outstanding balance": "الرصيد المستحق",
+  "Invoices issued from this property": "فواتير صادرة من هذه المنشأة",
+  Suppliers: "الموردون",
+  "Add supplier": "إضافة مورد",
+  Supplier: "المورد",
+  "Supplier name": "اسم المورد",
+  "Supplier code": "كود المورد",
+  "Contact name": "اسم جهة الاتصال",
+  Contact: "جهة الاتصال",
+  "No suppliers yet": "لا يوجد موردون بعد",
+  "Search suppliers…": "ابحث في الموردين…",
+  "No contact details": "لا توجد بيانات اتصال",
+  "No code": "بدون كود",
+  "Reporting period": "فترة التقرير",
+  To: "إلى",
+  "This month": "هذا الشهر",
+  "Occupancy CSV": "إشغال CSV",
+  "Guests CSV": "النزلاء CSV",
+  "Top guests by spend": "أعلى النزلاء إنفاقاً",
+  "Inventory valuation": "تقييم المخزون",
+  "On hand": "المتوفر",
+  Minimum: "الحد الأدنى",
+  "Stock value": "قيمة المخزون",
+  Alert: "تنبيه",
+  Nights: "الليالي",
+  Spend: "الإنفاق",
+  "Search guests…": "ابحث في النزلاء…",
+  "Search items…": "ابحث في الأصناف…",
+  "No guest activity in this period": "لا يوجد نشاط نزلاء في هذه الفترة",
+  "No active inventory items": "لا توجد أصناف مخزون نشطة",
+  "Search transactions…": "ابحث في المعاملات…",
+  "Payment for ": "دفعة للفاتورة ",
+  "Access analytics and reports": "الوصول إلى التحليلات والتقارير",
+  "Account settings": "إعدادات الحساب",
+  "Active guests": "النزلاء النشطون",
+  "Add a room to the selected property.": "أضف غرفة إلى المنشأة المحددة.",
   "Add guest": "إضافة نزيل",
-  "Create a guest profile in your organization.": "إنشاء ملف نزيل في مؤسستك.",
-  "Full name": "الاسم الكامل",
-  "Enter guest's full name": "أدخل الاسم الكامل للنزيل",
-  "Phone number": "رقم الهاتف",
-  "Enter phone number": "أدخل رقم الهاتف",
-  "Name and phone number are required.": "الاسم ورقم الهاتف مطلوبان.",
-  "Guest created successfully.": "تم إنشاء النزيل بنجاح.",
-  "Could not create guest.": "تعذر إنشاء النزيل.",
-  "Add room type": "إضافة نوع غرفة",
-  "Define a room category and its nightly base rate.": "حدد فئة الغرفة وسعرها الأساسي لليلة.",
-  "Room type name": "اسم نوع الغرفة",
-  "Guest capacity": "سعة النزلاء",
-  "Base rate": "السعر الأساسي",
-  "Optional room type description": "وصف اختياري لنوع الغرفة",
+  "Add inventory item": "إضافة صنف مخزون",
   "Add room": "إضافة غرفة",
-  "Add a room to the selected property.": "إضافة غرفة إلى المنشأة المحددة.",
-  "Room number": "رقم الغرفة",
-  "Enter a room number.": "أدخل رقم الغرفة.",
-  "Floor number": "رقم الطابق",
-  "Enter a valid floor number.": "أدخل رقم طابق صحيحًا.",
-  "Select a room type": "اختر نوع الغرفة",
-  "Loading room types…": "جارٍ تحميل أنواع الغرف…",
-  "Could not load room types. Close and reopen this dialog to retry.":
-    "تعذر تحميل أنواع الغرف. أغلق هذه النافذة وافتحها مجددًا للمحاولة.",
-  "Create a room type before adding rooms.": "أنشئ نوع غرفة قبل إضافة الغرف.",
-  "Add inventory item": "إضافة صنف مخزني",
-  "Set opening stock and its reorder threshold.": "حدد المخزون الافتتاحي وحد إعادة الطلب.",
+  "Add room type": "إضافة نوع غرفة",
+  "All bookings across channels.": "جميع الحجوزات عبر كل القنوات.",
+  "At least 1 adult": "بالغ واحد على الأقل",
+  "At least 12 characters": "12 حرفًا على الأقل",
+  "Base rate": "السعر الأساسي",
+  "Below reorder level": "أقل من حد إعادة الطلب",
+  "Branch name": "اسم الفرع",
+  "Building / floor": "المبنى / الطابق",
+  "Cash, card, bank…": "نقدًا أو بطاقة أو تحويل بنكي…",
+  "Check in": "تسجيل الوصول",
+  "Check in a guest": "تسجيل وصول نزيل",
+  "Check out": "تسجيل المغادرة",
+  "Check the spelling or try a reservation code.": "تحقق من الإملاء أو جرّب رمز حجز.",
+  "Check-in / out": "تسجيل الوصول / المغادرة",
+  "Checking room availability…": "جارٍ التحقق من توفر الغرف…",
+  "Choose a PNG, JPEG or WebP image up to 2 MB.":
+    "اختر صورة PNG أو JPEG أو WebP بحجم لا يتجاوز 2 ميجابايت.",
+  "Choose a departure date": "اختر تاريخ الانطلاق",
+  "Choose a new Hotelix password.": "اختر كلمة مرور جديدة لـ Hotelix.",
+  "Choose a room type": "اختر نوع غرفة",
+  "Choose a strong password you haven't used before.": "اختر كلمة مرور قوية لم تستخدمها من قبل.",
+  "Choose an arrival date": "اختر تاريخ الوصول",
+  "Confirm password": "تأكيد كلمة المرور",
+  "Confirm your Hotelix sign-in.": "أكّد تسجيل الدخول إلى Hotelix.",
+  "Could not accept invitation": "تعذر قبول الدعوة",
+  "Could not add the supplier": "تعذر إضافة المورد",
+  "Could not change password": "تعذر تغيير كلمة المرور",
+  "Could not create booking": "تعذر إنشاء الحجز",
+  "Could not create guest": "تعذر إنشاء النزيل",
+  "Could not create inventory item": "تعذر إنشاء صنف المخزون",
+  "Could not create package": "تعذر إنشاء الباقة",
+  "Could not create product": "تعذر إنشاء المنتج",
+  "Could not create reservation": "تعذر إنشاء الحجز",
+  "Could not create room": "تعذر إنشاء الغرفة",
+  "Could not create room type": "تعذر إنشاء نوع الغرفة",
+  "Could not create the invoice": "تعذر إنشاء الفاتورة",
+  "Could not create warehouse": "تعذر إنشاء المخزن",
+  "Could not load property settings": "تعذر تحميل إعدادات المنشأة",
+  "Could not load sessions": "تعذر تحميل الجلسات",
+  "Could not process the reservation": "تعذرت معالجة الحجز",
+  "Could not record stock movement": "تعذر تسجيل حركة المخزون",
+  "Could not record the payment": "تعذر تسجيل الدفعة",
+  "Could not record transaction": "تعذر تسجيل المعاملة",
+  "Could not remove photo": "تعذر حذف الصورة",
+  "Could not request a reset link": "تعذر طلب رابط إعادة التعيين",
+  "Could not request account change": "تعذر طلب تغيير بيانات الحساب",
+  "Could not reset password": "تعذر إعادة تعيين كلمة المرور",
+  "Could not revoke session": "تعذر إنهاء الجلسة",
+  "Could not save settings": "تعذر حفظ الإعدادات",
+  "Could not schedule departure": "تعذر جدولة الانطلاق",
+  "Could not send invitation": "تعذر إرسال الدعوة",
+  "Could not update booking": "تعذر تحديث الحجز",
+  "Could not update departure": "تعذر تحديث موعد الانطلاق",
+  "Could not update package": "تعذر تحديث الباقة",
+  "Could not update permissions": "تعذر تحديث الصلاحيات",
+  "Could not update profile": "تعذر تحديث الملف الشخصي",
+  "Could not update role": "تعذر تحديث الدور",
+  "Could not update room status": "تعذر تحديث حالة الغرفة",
+  "Could not upload photo": "تعذر رفع الصورة",
+  "Create a guest profile in your organization.": "أنشئ ملف نزيل داخل مؤسستك.",
+  "Create account": "إنشاء حساب",
+  "Create package": "إنشاء باقة",
+  "Create your Hotelix workspace.": "أنشئ مساحة عمل Hotelix الخاصة بك.",
+  "Create your workspace": "أنشئ مساحة عملك",
+  "Current quantity:": "الكمية الحالية:",
+  "Current reporting period": "فترة التقرير الحالية",
+  "Current rooms in use": "الغرف المستخدمة حاليًا",
+  "Define a room category and its nightly base rate.": "حدّد فئة غرفة وسعرها الأساسي لليلة.",
+  "Departure must be after arrival": "يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول",
+  "Email or username": "البريد الإلكتروني أو اسم المستخدم",
+  "Enter a valid email": "أدخل بريدًا إلكترونيًا صالحًا",
+  "Enter a valid email address": "أدخل عنوان بريد إلكتروني صالحًا",
+  "Enter a valid phone number": "أدخل رقم هاتف صالحًا",
+  "Enter all 6 digits": "أدخل الأرقام الستة كاملة",
+  "Enter your email and we'll send a secure reset link.":
+    "أدخل بريدك الإلكتروني وسنرسل رابط إعادة تعيين آمنًا.",
+  "Enter your email or username": "أدخل بريدك الإلكتروني أو اسم المستخدم",
+  "Expenses this month": "مصروفات هذا الشهر",
+  "Find a guest": "ابحث عن نزيل",
+  "Forgot password": "هل نسيت كلمة المرور؟",
+  "Full name": "الاسم الكامل",
+  "Good morning": "صباح الخير",
+  "Guest capacity": "سعة النزلاء",
+  "Guest created": "تم إنشاء النزيل",
+  "Guest name": "اسم النزيل",
+  "Guest name is required": "اسم النزيل مطلوب",
+  "Guest profiles and stay history.": "ملفات النزلاء وسجل الإقامات.",
+  "Hide password": "إخفاء كلمة المرور",
+  "Hotel lobby in warm evening light": "بهو فندق في ضوء مسائي دافئ",
+  "Hotel name": "اسم الفندق",
+  "Hotel performance at a glance.": "أداء الفندق في لمحة.",
+  "Hotelix hotel management suite.": "حزمة Hotelix لإدارة الفنادق.",
+  "Hotelix — Hotel management": "Hotelix — إدارة الفنادق",
+  "IP unavailable": "عنوان IP غير متاح",
+  "In house": "نزلاء مقيمون",
+  "Income this month": "إيرادات هذا الشهر",
+  "Inventory item created": "تم إنشاء صنف المخزون",
+  "Invitation sent by email": "تم إرسال الدعوة بالبريد الإلكتروني",
+  "Invoice created": "تم إنشاء الفاتورة",
   "Item name": "اسم الصنف",
-  "Enter a valid base rate.": "أدخل سعرًا أساسيًا صحيحًا.",
-  "Enter valid room type name and capacity.": "أدخل اسم نوع غرفة وسعة صحيحة.",
-  "Room type created successfully.": "تم إنشاء نوع الغرفة بنجاح.",
-  "Room created successfully.": "تم إنشاء الغرفة بنجاح.",
-  "Inventory item created successfully.": "تم إنشاء الصنف المخزني بنجاح.",
+  "Last Stay": "آخر إقامة",
+  "Live room board for the front office.": "لوحة مباشرة للغرف لمكتب الاستقبال.",
+  "Loading room types…": "جارٍ تحميل أنواع الغرف…",
+  "Low-stock items": "أصناف منخفضة المخزون",
+  "Main store": "المخزن الرئيسي",
+  "Manage your Hotelix account and security.": "إدارة حساب Hotelix والأمان.",
+  "Maximum 6": "الحد الأقصى 6",
+  "Month to date": "من بداية الشهر حتى اليوم",
+  "Net profit": "صافي الربح",
+  "Net this month": "الصافي هذا الشهر",
+  "New walk-in reservation": "حجز مباشر جديد",
+  "Next page": "الصفحة التالية",
+  "No SKU": "بدون رمز صنف",
+  "No arrivals left to process today.": "لا توجد وصولات متبقية لمعالجتها اليوم.",
+  "No departures left today.": "لا توجد مغادرات متبقية اليوم.",
+  "No hotel is selected for this account.": "لم يتم اختيار فندق لهذا الحساب.",
+  "No location set": "لم يُحدد موقع",
+  "Not added": "لم تُضف",
+  "Notification history.": "سجل الإشعارات.",
+  "Occupancy Rate": "نسبة الإشغال",
+  "Occupied Rooms": "الغرف المشغولة",
+  "Opening quantity": "الكمية الافتتاحية",
+  "Operational Rooms": "الغرف التشغيلية",
+  "Operational and financial reporting.": "التقارير التشغيلية والمالية.",
+  "Operational rooms": "الغرف التشغيلية",
+  "Organization name": "اسم المؤسسة",
+  "Organization phone": "هاتف المؤسسة",
+  "Other device": "جهاز آخر",
+  "Password changed. Other sessions were signed out.":
+    "تم تغيير كلمة المرور. تم إنهاء الجلسات الأخرى.",
+  "Password is required": "كلمة المرور مطلوبة",
+  "Passwords don't match": "كلمتا المرور غير متطابقتين",
+  "Payment recorded": "تم تسجيل الدفعة",
+  "Personal details updated": "تم تحديث البيانات الشخصية",
+  "Posted finance transactions": "المعاملات المالية المسجلة",
+  "Previous page": "الصفحة السابقة",
+  "Process arrivals and departures.": "معالجة الوصول والمغادرة.",
+  "Product created": "تم إنشاء المنتج",
+  "Profile photo": "الصورة الشخصية",
+  "Profile photo removed": "تم حذف الصورة الشخصية",
+  "Profile photo updated": "تم تحديث الصورة الشخصية",
+  "Property and access settings.": "إعدادات المنشأة والوصول.",
+  "Property details": "بيانات المنشأة",
+  "Property settings saved to the database": "تم حفظ إعدادات المنشأة في قاعدة البيانات",
+  "Receptionist permissions updated": "تم تحديث صلاحيات موظف الاستقبال",
+  "Record transaction": "تسجيل معاملة",
+  "Reference number": "الرقم المرجعي",
+  "Register your organization and first property in Hotelix.": "سجّل مؤسستك وأول منشأة في Hotelix.",
+  "Registration failed": "فشل التسجيل",
+  "Remove photo": "حذف الصورة",
+  "Reservation created": "تم إنشاء الحجز",
+  "Reset your Hotelix password.": "أعد تعيين كلمة مرور Hotelix.",
+  "Reset your password": "إعادة تعيين كلمة المرور",
+  "Results update as you type. Press ⌘K anywhere for quick search.":
+    "تتحدث النتائج أثناء الكتابة. اضغط ⌘K في أي مكان للبحث السريع.",
+  "Revenue, expenses and transactions.": "الإيرادات والمصروفات والمعاملات.",
+  "Room Revenue": "إيرادات الغرف",
+  "Room board": "لوحة الغرف",
+  "Room categories, capacity and base rates.": "فئات الغرف والسعة والأسعار الأساسية.",
+  "Room created": "تم إنشاء الغرفة",
+  "Room inventory and live status.": "حصر الغرف وحالتها المباشرة.",
+  "Room number": "رقم الغرفة",
+  "Room type created": "تم إنشاء نوع الغرفة",
+  "Room type name": "اسم نوع الغرفة",
+  "Room types": "أنواع الغرف",
+  "Save an income or expense transaction to the hotel ledger.":
+    "احفظ معاملة إيراد أو مصروف في دفتر الفندق.",
+  "Save property settings": "حفظ إعدادات المنشأة",
+  "Search by code, guest or room…": "ابحث بالرمز أو النزيل أو الغرفة…",
+  "Search guests, reservations, rooms and tours.": "ابحث في النزلاء والحجوزات والغرف والجولات.",
+  "Search item or SKU…": "ابحث باسم الصنف أو رمزه…",
+  "Search name, email or phone…": "ابحث بالاسم أو البريد أو الهاتف…",
+  "Search room number, type or guest…": "ابحث برقم الغرفة أو نوعها أو النزيل…",
+  "Select a room type": "اختر نوع غرفة",
+  "Select hotel": "اختر الفندق",
+  "Select the guest this invoice belongs to": "اختر النزيل الذي تخصه الفاتورة",
+  "Selected reporting period": "فترة التقرير المحددة",
+  "Session revoked": "تم إنهاء الجلسة",
+  "Set a new password": "عيّن كلمة مرور جديدة",
+  "Set new password": "تعيين كلمة مرور جديدة",
+  "Set opening stock and its reorder threshold.": "حدّد المخزون الافتتاحي وحد إعادة الطلب.",
+  "Show password": "إظهار كلمة المرور",
+  "Sign in failed": "فشل تسجيل الدخول",
+  "Sign in to your Hotelix workspace.": "سجّل الدخول إلى مساحة عمل Hotelix.",
+  "Sign out": "تسجيل الخروج",
+  "Staff role updated": "تم تحديث دور الموظف",
+  "Stock cannot be reduced below zero.": "لا يمكن خفض المخزون إلى أقل من صفر.",
+  "Stock levels and reorder alerts.": "مستويات المخزون وتنبيهات إعادة الطلب.",
+  "Stock movement recorded": "تم تسجيل حركة المخزون",
+  "Stock movement · ": "حركة المخزون · ",
+  "Storage location": "موقع التخزين",
+  "Supplier added": "تمت إضافة المورد",
+  "Tax rate": "نسبة الضريبة",
+  "The new passwords do not match.": "كلمتا المرور الجديدتان غير متطابقتين.",
+  "The reset link is missing its token. Open the link from your email.":
+    "رابط إعادة التعيين لا يحتوي على الرمز. افتح الرابط من بريدك الإلكتروني.",
+  "There is no guest activity to export for this period":
+    "لا يوجد نشاط نزلاء لتصديره في هذه الفترة",
+  "There is no occupancy data to export for this period":
+    "لا توجد بيانات إشغال لتصديرها في هذه الفترة",
+  "This area is restricted": "هذا القسم مقيد",
+  "This device": "هذا الجهاز",
+  "Toggle theme": "تبديل المظهر",
+  "Tour packages, departures and bookings.": "باقات الجولات ومواعيد الانطلاق والحجوزات.",
+  "Tracked items": "الأصناف المتابعة",
+  "Transaction date": "تاريخ المعاملة",
+  "Transaction recorded": "تم تسجيل المعاملة",
+  "Try “Laurent”, “HX-2481” or “Suite”": "جرّب «لوران» أو «HX-2481» أو «سويت»",
+  "Upcoming bookings": "الحجوزات القادمة",
+  "Use at least 12 characters": "استخدم 12 حرفًا على الأقل",
+  "Use at least 12 characters.": "استخدم 12 حرفًا على الأقل.",
+  "Use letters, numbers, periods, underscores or hyphens":
+    "استخدم حروفًا وأرقامًا ونقاطًا وشرطات سفلية أو شرطات",
+  "Verification failed": "فشل التحقق",
+  "Security verification": "التحقق الأمني",
+  "Verification code": "رمز التحقق",
+  "Verify sign-in": "تحقق من تسجيل الدخول",
+  "Verify your sign-in": "تحقق من تسجيل الدخول",
+  "View and manage tour operations": "عرض وإدارة عمليات الجولات",
+  "View financial information": "عرض المعلومات المالية",
+  "View property settings": "عرض إعدادات المنشأة",
+  "View stock levels": "عرض مستويات المخزون",
+  "Warehouse created": "تم إنشاء المخزن",
+  "Welcome back": "مرحبًا بعودتك",
+  "Work email": "بريد العمل الإلكتروني",
+  "You're all caught up": "لا توجد إشعارات جديدة",
+  "You're all caught up for this filter.": "لا توجد إشعارات جديدة لهذا الفلتر.",
+  "You're signed in": "تم تسجيل دخولك",
+  "Your Hotelix account is ready. Sign in to continue.": "حساب Hotelix جاهز. سجّل الدخول للمتابعة.",
+  "Your Hotelix workspace is ready.": "مساحة عمل Hotelix جاهزة.",
+  "Your property": "منشأتك",
+  "Your verification session is missing. Return to sign in.":
+    "جلسة التحقق غير موجودة. عد إلى تسجيل الدخول.",
+  "Go home": "العودة إلى الرئيسية",
+  "The page you're looking for doesn't exist or has been moved.":
+    "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+  "This page didn't load": "تعذر تحميل هذه الصفحة",
+  "Try again": "حاول مرة أخرى",
+  "If an account exists for": "إذا كان هناك حساب مرتبط بـ",
+  "Verify email change": "تحقق من تغيير البريد الإلكتروني",
+  "Verify username change": "تحقق من تغيير اسم المستخدم",
+  "Verify phone change": "تحقق من تغيير رقم الهاتف",
+  "Email updated. Other sessions were signed out where required.":
+    "تم تحديث البريد الإلكتروني. تم إنهاء الجلسات الأخرى عند الحاجة.",
+  "Username updated. Other sessions were signed out where required.":
+    "تم تحديث اسم المستخدم. تم إنهاء الجلسات الأخرى عند الحاجة.",
+  "Phone updated. Other sessions were signed out where required.":
+    "تم تحديث رقم الهاتف. تم إنهاء الجلسات الأخرى عند الحاجة.",
+  "Cancel this booking?": "هل تريد إلغاء هذا الحجز؟",
+  "Mark as no show?": "هل تريد تسجيله كعدم حضور؟",
+  Yes: "نعم",
+  No: "لا",
+  "Reservation confirmed": "تم تأكيد الحجز",
+  "Guest checked in": "تم تسجيل وصول النزيل",
+  "Guest checked out": "تم تسجيل مغادرة النزيل",
+  "Reservation cancelled": "تم إلغاء الحجز",
+  "Reservation marked as no show": "تم تسجيل الحجز كعدم حضور",
+  "Could not update the reservation": "تعذر تحديث الحجز",
+  "Edit guest": "تعديل النزيل",
+  "Save guest": "حفظ النزيل",
+  "Guest updated": "تم تحديث النزيل",
+  "Could not update the guest": "تعذر تحديث النزيل",
+  "Edit inventory item": "تعديل صنف المخزون",
+  "Save item": "حفظ الصنف",
+  "Item updated": "تم تحديث الصنف",
+  "Could not update the item": "تعذر تحديث الصنف",
+  "Update the guest profile. Phone numbers are checked for duplicates by the backend.":
+    "حدّث ملف النزيل. يتحقق النظام من تكرار أرقام الهاتف.",
+  "Quantities change through stock movements, not here.":
+    "تتغير الكميات من خلال حركات المخزون، وليس من هنا.",
+  "Minimum quantity": "الحد الأدنى للكمية",
+  Dates: "التواريخ",
+  "Change stay dates": "تغيير تواريخ الإقامة",
+  "Availability for the new dates is checked by the backend.":
+    "يتحقق النظام من توفر الغرف في التواريخ الجديدة.",
+  "Save dates": "حفظ التواريخ",
+  "Check-out must be after check-in": "يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول.",
+  "Reservation dates updated": "تم تحديث تواريخ الحجز",
+  "Edit room type": "تعديل نوع الغرفة",
+  Name: "الاسم",
+  "Base rate / night": "السعر الأساسي / الليلة",
+  "Save room type": "حفظ نوع الغرفة",
+  "Room type updated": "تم تحديث نوع الغرفة",
+  "Could not update the room type": "تعذر تحديث نوع الغرفة",
+  "Deactivate this type?": "إيقاف هذا النوع؟",
+  "Room type deactivated": "تم إيقاف نوع الغرفة",
+  "Could not deactivate the room type": "تعذر إيقاف نوع الغرفة",
+  "Edit transaction": "تعديل المعاملة",
+  "Corrections post to the same ledger entry. Amounts must stay above zero.":
+    "تُسجل التصحيحات على نفس قيد الدفتر. يجب أن يبقى المبلغ أكبر من صفر.",
+  Uncategorized: "بدون فئة",
+  "Save transaction": "حفظ المعاملة",
+  "Transaction updated": "تم تحديث المعاملة",
+  "Could not update the transaction": "تعذر تحديث المعاملة",
+  "Delete this entry?": "حذف هذا القيد؟",
+  "Transaction deleted": "تم حذف المعاملة",
+  "Could not delete the transaction": "تعذر حذف المعاملة",
+  "Finance categories": "فئات المالية",
+  "Inventory categories": "فئات المخزون",
+  "Income and expense categories used when posting transactions.":
+    "فئات الإيرادات والمصروفات المستخدمة عند تسجيل المعاملات.",
+  "Grouping used by inventory items.": "التصنيف المستخدم لأصناف المخزون.",
+  "No categories yet.": "لا توجد فئات بعد.",
+  "New category": "فئة جديدة",
+  "Finance categories are typed as income or expense.": "تُصنف فئات المالية كإيراد أو مصروف.",
+  "Inventory categories group similar items.": "تجمع فئات المخزون الأصناف المتشابهة.",
+  "Create category": "إنشاء فئة",
+  "Category created": "تم إنشاء الفئة",
+  "Could not create the category": "تعذر إنشاء الفئة",
+  "Check-in": "تاريخ الوصول",
+  "Check-out": "تاريخ المغادرة",
+  "Name, capacity and the nightly base rate.": "الاسم والسعة والسعر الأساسي لليلة.",
+  Finance: "المالية",
+  Reservations: "الحجوزات",
+  Rooms: "الغرف",
+  Inventory: "المخزون",
+  Reports: "التقارير",
+  Settings: "الإعدادات",
+  Tours: "الجولات",
+  Notifications: "الإشعارات",
+  Transactions: "المعاملات",
+  Expenses: "المصروفات",
+  Arrival: "الوصول",
+  Adults: "البالغون",
+  Notes: "ملاحظات",
+  Nationality: "الجنسية",
+  Warehouses: "المستودعات",
+  VIP: "كبار الشخصيات",
+  Main: "الرئيسية",
+  Arabic: "العربية",
+  "Issue an invoice to a guest. Totals are calculated and stored by the backend.":
+    "أصدر فاتورة لنزيل. يحسب النظام الإجماليات ويحفظها.",
+  "Suppliers are shared across your organization and used for stock purchasing.":
+    "الموردون مشتركون على مستوى المؤسسة ويُستخدمون لشراء المخزون.",
+  "Something went wrong on our end. You can try refreshing or head back home.":
+    "حدث خطأ من جانبنا. جرّب تحديث الصفحة أو العودة إلى الرئيسية.",
+  // ---------------------------------------------------------------------------
+  // Numbers, amounts, dates and enum-style values shown in the interface
+  // ---------------------------------------------------------------------------
+  day: "يوم",
+  days: "أيام",
+  night: "ليلة",
+  nights: "ليالٍ",
+  adult: "بالغ",
+  adults: "بالغين",
+  child: "طفل",
+  children: "أطفال",
+  person: "شخص",
+  persons: "أشخاص",
+  seat: "مقعد",
+  seats: "مقاعد",
+  stay: "إقامة",
+  stays: "إقامات",
+  "Last active": "آخر نشاط",
+  "Short by": "نقص",
+  "expected today": "متوقع اليوم",
+  "awaiting arrival": "في انتظار الوصول",
+  "due by 12:00": "حتى الساعة 12:00",
+  "in house": "داخل الفندق",
+  "your property": "منشأتك",
+  Unknown: "غير معروف",
+  "Go to next page": "الصفحة التالية",
+  "Go to previous page": "الصفحة السابقة",
+  "Bank Transfer": "تحويل بنكي",
+  "Credit Card": "بطاقة ائتمان",
+  "Debit Card": "بطاقة خصم",
+  "Digital Wallet": "محفظة رقمية",
+  "Payment Gateway": "بوابة دفع",
+  Other: "أخرى",
+  "Return In": "إرجاع وارد",
+  "Return Out": "إرجاع صادر",
+  "Transfer In": "تحويل وارد",
+  "Transfer Out": "تحويل صادر",
+  "Adjustment In": "تسوية إضافة",
+  "Adjustment Out": "تسوية خصم",
+  Purchase: "شراء",
+  Sale: "بيع",
+  Damage: "تلف",
+  Loss: "فقد",
+  Consumption: "استهلاك",
+  Unread: "غير مقروء",
+  Agency: "وكالة",
+  Corporate: "شركات",
+  Direct: "مباشر",
+  Channel: "القناة",
+  System: "النظام",
+  Reservation: "حجز",
+  "The verification code is sent to the new email address. Your current email remains active until verification succeeds.":
+    "يُرسل رمز التحقق إلى عنوان البريد الجديد، ويبقى بريدك الحالي نشطًا حتى ينجح التحقق.",
+  "A one-time code is sent to your existing account email. This verifies account access, not independent phone ownership.":
+    "يُرسل رمز لمرة واحدة إلى بريد حسابك الحالي. يتحقق هذا الرمز من الوصول إلى الحساب، وليس من ملكية رقم الهاتف.",
+  "Review devices that have accessed your account. Revoking the current session signs you out on this device.":
+    "راجع الأجهزة التي دخلت إلى حسابك. إنهاء الجلسة الحالية يسجّل خروجك من هذا الجهاز.",
+  "Your account cannot manage role permissions, or this organization has no receptionist role configured. A user with the roles.manage permission must configure this section.":
+    "لا يستطيع حسابك إدارة صلاحيات الأدوار، أو لا يوجد في هذه المؤسسة دور موظف استقبال. يلزم مستخدم لديه صلاحية roles.manage لإعداد هذا القسم.",
+  // Prefixes that JSX splits into its own text node before dynamic data
+  min: "الحد الأدنى",
+  "Stock movement ·": "حركة المخزون ·",
+  Expires: "تنتهي الصلاحية",
+  "Enter the 6-digit code sent to": "أدخل رمز التحقق المكون من 6 أرقام المرسل إلى",
+  "We sent a 6-digit code to the account email for":
+    "أرسلنا رمزًا من 6 أرقام إلى البريد الإلكتروني للحساب",
+  Stock: "المخزون",
+  "your account": "حسابك",
+  "Every invoice line needs a description, a quantity above zero and a unit price":
+    "كل بند في الفاتورة يحتاج إلى وصف وكمية أكبر من صفر وسعر وحدة",
+  "No available room of this type can accommodate the selected guests for these dates.":
+    "لا توجد غرفة متاحة من هذا النوع تتسع لعدد النزلاء المحدد في هذه التواريخ.",
 };
 
 /**
- * Translate exact phrases and a small number of known dynamic UI patterns.
- * Leading and trailing whitespace are preserved.
+ * Enum-style values the backend returns in English (statuses, movement types,
+ * payment methods, channels, notification kinds). Matched case-insensitively as
+ * a whole token, so ordinary dynamic data such as guest names is left alone.
  */
-export function translateUI(value: string): string {
-  if (!value) return value;
+const ARABIC_ENUMS: Record<string, string> = {
+  available: "متاحة",
+  occupied: "مشغولة",
+  reserved: "محجوزة",
+  cleaning: "قيد التنظيف",
+  maintenance: "صيانة",
+  out_of_service: "خارج الخدمة",
+  "out of service": "خارج الخدمة",
+  confirmed: "مؤكد",
+  pending: "قيد الانتظار",
+  checked_in: "تم تسجيل الوصول",
+  "checked in": "تم تسجيل الوصول",
+  checked_out: "تم تسجيل المغادرة",
+  "checked out": "تم تسجيل المغادرة",
+  cancelled: "ملغي",
+  canceled: "ملغي",
+  completed: "مكتمل",
+  no_show: "لم يحضر",
+  "no show": "لم يحضر",
+  rejected: "مرفوض",
+  scheduled: "مجدول",
+  boarding: "الصعود",
+  in_progress: "قيد التنفيذ",
+  "in progress": "قيد التنفيذ",
+  delayed: "متأخر",
+  active: "نشط",
+  inactive: "غير نشط",
+  vip: "كبار الشخصيات",
+  standard: "قياسي",
+  low: "منخفض",
+  ok: "متوفر",
+  income: "إيراد",
+  expense: "مصروف",
+  adjustment: "تسوية",
+  draft: "مسودة",
+  issued: "صادرة",
+  paid: "مدفوعة",
+  partially_paid: "مدفوعة جزئياً",
+  "partially paid": "مدفوعة جزئياً",
+  voided: "ملغاة",
+  stock_in: "إضافة مخزون",
+  stock_out: "صرف مخزون",
+  purchase: "شراء",
+  sale: "بيع",
+  return_in: "إرجاع وارد",
+  return_out: "إرجاع صادر",
+  transfer_in: "تحويل وارد",
+  transfer_out: "تحويل صادر",
+  adjustment_in: "تسوية إضافة",
+  adjustment_out: "تسوية خصم",
+  damage: "تلف",
+  loss: "فقد",
+  consumption: "استهلاك",
+  cash: "نقدًا",
+  bank_transfer: "تحويل بنكي",
+  credit_card: "بطاقة ائتمان",
+  debit_card: "بطاقة خصم",
+  digital_wallet: "محفظة رقمية",
+  payment_gateway: "بوابة دفع",
+  other: "أخرى",
+  guest: "نزيل",
+  guests: "نزلاء",
+  reservation: "حجز",
+  room: "غرفة",
+  tour: "جولة",
+  finance: "المالية",
+  checkin: "الوصول",
+  system: "النظام",
+  unread: "غير مقروء",
+  all: "الكل",
+  direct: "مباشر",
+  corporate: "شركات",
+  agency: "وكالة",
+  phone: "الهاتف",
+};
 
+/** Sentences whose middle is dynamic data. Order matters: most specific first. */
+const ARABIC_PATTERNS: { re: RegExp; to: (m: RegExpMatchArray) => string }[] = [
+  { re: /^(\d+) nights? · (\d+) adults?$/, to: (m) => `${m[1]} ليالٍ · ${m[2]} بالغين` },
+  { re: /^(.+) · (\d+) stays$/, to: (m) => `${m[1]} · ${m[2]} إقامات` },
+  { re: /^(\d+) stays$/, to: (m) => `${m[1]} إقامات` },
+  { re: /^(\d+) guests?$/, to: (m) => `${m[1]} نزلاء` },
+  { re: /^(\d+) rooms?$/, to: (m) => `${m[1]} غرف` },
+  { re: /^(\d+) seats$/, to: (m) => `${m[1]} مقاعد` },
+  { re: /^(\d+) days?$/, to: (m) => `${m[1]} أيام` },
+  { re: /^(\d+) adults$/, to: (m) => `${m[1]} بالغين` },
+  { re: /^(\d+) persons$/, to: (m) => `${m[1]} أشخاص` },
+  { re: /^(.+) · (\d+)\/(\d+) seats$/, to: (m) => `${m[1]} · ${m[2]}/${m[3]} مقاعد` },
+  {
+    re: /^(\d+) matching room\(s\) available for these dates$/,
+    to: (m) => `${m[1]} غرفة متاحة لهذه التواريخ`,
+  },
+  { re: /^(\d+) active inventory items$/, to: (m) => `${m[1]} صنف مخزون نشط` },
+  { re: /^Short by (.+)$/, to: (m) => `نقص ${m[1]}` },
+  { re: /^Last active (.+)$/, to: (m) => `آخر نشاط ${m[1]}` },
+  { re: /^Room (.+) status updated$/, to: (m) => `تم تحديث حالة الغرفة ${m[1]}` },
+  {
+    re: /^(.+) checked out\. Room status moved to cleaning\.$/,
+    to: (m) => `تم تسجيل مغادرة ${m[1]}. حالة الغرفة الآن قيد التنظيف.`,
+  },
+  { re: /^(.+) checked in$/, to: (m) => `تم تسجيل وصول ${m[1]}` },
+  { re: /^Verification code sent to (.+)$/, to: (m) => `تم إرسال رمز التحقق إلى ${m[1]}` },
+  { re: /^No results for [“"']?(.+?)[”"']?$/, to: (m) => `لا توجد نتائج لـ «${m[1]}»` },
+  { re: /^Here's how (.+) is performing today\.$/, to: (m) => `هكذا يسير أداء ${m[1]} اليوم.` },
+  {
+    re: /^Your arrivals, departures and rooms at (.+)\.$/,
+    to: (m) => `الوصول والمغادرة والغرف في ${m[1]}.`,
+  },
+  {
+    re: /^Balance due (.+)\. Payments are mirrored into the finance ledger\.$/,
+    to: (m) => `المبلغ المستحق ${m[1]}. تُسجل الدفعات في دفتر المالية.`,
+  },
+  {
+    re: /^(.+) · (income|expense)$/i,
+    to: (m) => `${m[1]} · ${m[2].toLowerCase() === "income" ? "إيراد" : "مصروف"}`,
+  },
+  { re: /^Expires (.+)$/, to: (m) => `تنتهي الصلاحية ${m[1]}` },
+  { re: /^No matches for (.+)$/, to: (m) => `لا توجد نتائج لـ ${m[1]}` },
+  { re: /^Floor (.+)$/, to: (m) => `الطابق ${m[1]}` },
+  { re: /^min (.+)$/, to: (m) => `الحد الأدنى ${m[1]}` },
+  { re: /^Stock movement · (.+)$/, to: (m) => `حركة المخزون · ${m[1]}` },
+  { re: /^Room (.+) status$/, to: (m) => `حالة الغرفة ${m[1]}` },
+  {
+    re: /^Enter the 6-digit code sent to (.+)$/,
+    to: (m) => `أدخل رمز التحقق المكون من 6 أرقام المرسل إلى ${m[1]}`,
+  },
+  {
+    re: /^We sent a 6-digit code to the account email for (.+)\.$/,
+    to: (m) => `أرسلنا رمزًا من 6 أرقام إلى البريد الإلكتروني للحساب ${m[1]}.`,
+  },
+  {
+    re: /^Current quantity: (.+)$/,
+    to: (m) =>
+      `الكمية الحالية: ${m[1].replace("Stock cannot be reduced below zero.", "لا يمكن خفض المخزون إلى أقل من صفر.")}`,
+  },
+  { re: /^If an account exists for (.+)$/, to: (m) => `إذا كان هناك حساب مرتبط بـ ${m[1]}` },
+  { re: /^, a reset link is on its way\.$/, to: () => "، فقد تم إرسال رابط إعادة التعيين." },
+];
+
+export function translateUI(value: string): string {
   const trimmed = value.trim();
   if (!trimmed) return value;
+  const replace = (text: string) => value.replace(trimmed, () => text);
 
-  const translated = ARABIC_UI[trimmed];
+  const exact = ARABIC_UI[trimmed];
+  if (exact) return replace(exact);
 
-  if (translated !== undefined) {
-    return value.replace(trimmed, translated);
+  // Quoted copy, such as the sign-in page pull quote, keeps its punctuation in the DOM.
+  const unquoted = trimmed.replace(/^[“"']+/, "").replace(/[”"']+$/, "");
+  if (unquoted !== trimmed) {
+    const quoted = ARABIC_UI[unquoted];
+    if (quoted) return replace(`«${quoted}»`);
   }
 
-  // Dynamic interface messages
-  if (trimmed.startsWith("Expires ")) {
-    return value.replace(trimmed, `تنتهي الصلاحية ${trimmed.slice("Expires ".length)}`);
+  const lowered = trimmed.toLowerCase();
+  const enumHit =
+    ARABIC_ENUMS[lowered] ??
+    (lowered.includes("_") ? ARABIC_ENUMS[lowered.replaceAll("_", " ")] : undefined);
+  if (enumHit && trimmed.split(/\s+/).length <= 3) return replace(enumHit);
+
+  for (const { re, to } of ARABIC_PATTERNS) {
+    const match = trimmed.match(re);
+    if (match) return replace(to(match));
   }
 
-  if (trimmed.startsWith("No matches for ")) {
-    return value.replace(trimmed, `لا توجد نتائج لـ ${trimmed.slice("No matches for ".length)}`);
-  }
-
-  if (trimmed.startsWith("Enter the 6-digit code sent to ")) {
-    return value.replace(
-      trimmed,
-      `أدخل رمز التحقق المكون من 6 أرقام المرسل إلى ${trimmed.slice("Enter the 6-digit code sent to ".length)}`,
-    );
-  }
-
-  if (trimmed.startsWith("Floor ")) {
-    return value.replace(trimmed, `الطابق ${trimmed.slice(6)}`);
-  }
-
-  if (trimmed.startsWith("min ")) {
-    return value.replace(trimmed, `الحد الأدنى ${trimmed.slice(4)}`);
-  }
-
-  if (trimmed.startsWith("Stock movement · ")) {
-    return value.replace(trimmed, `حركة المخزون · ${trimmed.slice("Stock movement · ".length)}`);
-  }
-
-  const roomStatusMatch = trimmed.match(/^Room (.+) status$/);
-
-  if (roomStatusMatch) {
-    return value.replace(trimmed, `حالة الغرفة ${roomStatusMatch[1]}`);
-  }
-
-  if (trimmed.startsWith("Current quantity: ")) {
-    return value.replace(trimmed, `الكمية الحالية: ${trimmed.slice("Current quantity: ".length)}`);
-  }
-
-  if (trimmed.endsWith(" rooms")) {
-    return value.replace(trimmed, `${trimmed.slice(0, -6)} غرف`);
-  }
-
-  if (trimmed.startsWith("If an account exists for ")) {
-    return value.replace(
-      trimmed,
-      `إذا كان هناك حساب مرتبط بـ ${trimmed.slice("If an account exists for ".length)}`,
-    );
-  }
-
-  if (trimmed.startsWith(", a reset link is on its way.")) {
-    return value.replace(trimmed, "، فقد تم إرسال رابط إعادة التعيين.");
-  }
-
+  if (trimmed.endsWith(" rooms")) return replace(`${trimmed.slice(0, -6)} غرف`);
   return value;
 }
 
@@ -513,60 +994,21 @@ const TRANSLATABLE_PROPS = [
   "searchPlaceholder",
 ] as const;
 
-/**
- * Recursively translates exact UI strings in a React tree.
- *
- * This is a compatibility layer for existing pages.
- * For new components, prefer useI18n().t() or useI18n().tx()
- * directly rather than relying on automatic tree translation.
- */
 export function LocalizedTree({ lang, children }: { lang: "en" | "ar"; children: ReactNode }) {
-  if (lang !== "ar") {
-    return <>{children}</>;
-  }
-
+  if (lang !== "ar") return children;
   const walk = (node: ReactNode): ReactNode => {
-    if (typeof node === "string") {
-      return translateUI(node);
-    }
-
-    if (typeof node === "number" || node == null || typeof node === "boolean") {
-      return node;
-    }
-
-    if (Array.isArray(node)) {
-      return node.map((child, index) => {
-        const translatedChild = walk(child);
-
-        if (isValidElement(translatedChild) && translatedChild.key == null) {
-          return cloneElement(translatedChild, { key: index });
-        }
-
-        return translatedChild;
-      });
-    }
-
-    if (!isValidElement(node)) {
-      return node;
-    }
-
+    if (typeof node === "string") return translateUI(node);
+    if (Array.isArray(node)) return node.map(walk);
+    if (!isValidElement(node)) return node;
     const props = node.props as Record<string, unknown>;
-    const nextProps: Record<string, unknown> = {};
-
+    const next: Record<string, unknown> = {};
     for (const key of TRANSLATABLE_PROPS) {
-      const propValue = props[key];
-
-      if (typeof propValue === "string") {
-        nextProps[key] = translateUI(propValue);
-      }
+      const value = props[key];
+      if (typeof value === "string") next[key] = translateUI(value);
     }
-
-    if (props["children"] !== undefined) {
-      nextProps["children"] = walk(props["children"] as ReactNode);
-    }
-
-    return cloneElement(node as ReactElement<Record<string, unknown>>, nextProps);
+    const children = props["children"];
+    if (children !== undefined) next["children"] = walk(children as ReactNode);
+    return cloneElement(node as ReactElement, next);
   };
-
   return <>{walk(children)}</>;
 }

@@ -1,4 +1,3 @@
-import { queryKeys } from "@/services/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Crown } from "lucide-react";
@@ -9,15 +8,13 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { NewGuestDialog } from "@/components/app/create-dialogs";
+import { EditGuestDialog } from "@/components/app/edit-dialogs";
 import { useSession } from "@/lib/session";
 import { guestService } from "@/services/api";
 import { money, shortDate, initials } from "@/lib/format";
 import { pageHead } from "@/lib/head";
 import { hasPermissionCode } from "@/lib/navigation";
 import type { Guest } from "@/services/types";
-
-import { useI18n } from "@/lib/i18n";
-import { LocalizedTree } from "@/lib/arabic-ui";
 
 export const Route = createFileRoute("/_app/guests")({
   head: pageHead("Guests", "Guest profiles and stay history."),
@@ -52,7 +49,7 @@ const columns: Column<Guest>[] = [
     key: "phone",
     header: "Phone",
     cell: (g) => (
-      <span dir="ltr" className="text-muted-foreground">
+      <span dir="ltr" className="font-numbers text-muted-foreground">
         {g.phone}
       </span>
     ),
@@ -65,7 +62,7 @@ const columns: Column<Guest>[] = [
     header: "Booked value",
     align: "end",
     sort: (g) => g.spend,
-    cell: (g) => <span className="font-medium">{money(g.spend)}</span>,
+    cell: (g) => <span className="font-numbers font-medium">{money(g.spend)}</span>,
   },
   {
     key: "tier",
@@ -77,67 +74,67 @@ const columns: Column<Guest>[] = [
         <span className="text-xs text-muted-foreground">Standard</span>
       ),
   },
+  {
+    key: "edit",
+    header: "Manage",
+    cell: (g) => <EditGuestDialog guest={g} />,
+  },
 ];
 
 function Page() {
   const { user } = useSession();
-  const { lang } = useI18n();
   const { data, isLoading } = useQuery({
-    queryKey: queryKeys.guests.forHotel(user?.hotelId),
-    queryFn: () => guestService.list(),
+    queryKey: ["guests", user?.hotelId],
+    queryFn: guestService.list,
   });
   const countries = [...new Set((data ?? []).map((g) => g.country))].sort();
   return (
-    <LocalizedTree lang={lang}>
-      <>
-        <PageHeader
-          eyebrow="Relationships"
-          title="Guests"
-          description="Profiles, preferences and lifetime value for every guest."
-          actions={
-            user && hasPermissionCode(user, "guests.create") ? <NewGuestDialog /> : undefined
-          }
-        />
-        <DataTable
-          rows={data}
-          loading={isLoading}
-          columns={columns}
-          rowKey={(g) => g.id}
-          searchText={(g) => `${g.name} ${g.email} ${g.phone}`}
-          searchPlaceholder="Search name, email or phone…"
-          filters={[
-            {
-              key: "tier",
-              label: "Tier",
-              options: [
-                { value: "vip", label: "VIP" },
-                { value: "standard", label: "Standard" },
-              ],
-              get: (g) => (g.vip ? "vip" : "standard"),
-            },
-            {
-              key: "country",
-              label: "Country",
-              options: countries.map((c) => ({ value: c, label: c })),
-              get: (g) => g.country,
-            },
-          ]}
-          mobileCard={(g) => (
-            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarFallback className="bg-secondary text-xs">{initials(g.name)}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <p className="truncate font-medium">{g.name}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {g.country} · {g.stays} stays
-                </p>
-              </div>
-              {g.vip ? <StatusBadge status="vip" label="VIP" /> : <span />}
+    <>
+      <PageHeader
+        eyebrow="Relationships"
+        title="Guests"
+        description="Profiles, preferences and lifetime value for every guest."
+        actions={user && hasPermissionCode(user, "guests.create") ? <NewGuestDialog /> : undefined}
+      />
+      <DataTable
+        rows={data}
+        loading={isLoading}
+        columns={columns}
+        rowKey={(g) => g.id}
+        searchText={(g) => `${g.name} ${g.email} ${g.phone}`}
+        searchPlaceholder="Search name, email or phone…"
+        filters={[
+          {
+            key: "tier",
+            label: "Tier",
+            options: [
+              { value: "vip", label: "VIP" },
+              { value: "standard", label: "Standard" },
+            ],
+            get: (g) => (g.vip ? "vip" : "standard"),
+          },
+          {
+            key: "country",
+            label: "Country",
+            options: countries.map((c) => ({ value: c, label: c })),
+            get: (g) => g.country,
+          },
+        ]}
+        mobileCard={(g) => (
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+            <Avatar className="h-10 w-10">
+              <AvatarFallback className="bg-secondary text-xs">{initials(g.name)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="truncate font-medium">{g.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {`${g.country} · ${g.stays} stays`}
+              </p>
             </div>
-          )}
-        />
-      </>
-    </LocalizedTree>
+            {g.vip ? <StatusBadge status="vip" label="VIP" /> : <span />}
+          </div>
+        )}
+      />
+    </>
   );
 }

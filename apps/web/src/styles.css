@@ -7,13 +7,12 @@
 @theme inline {
   --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cormorant Garamond", "IBM Plex Sans Arabic", Georgia, serif;
-
   --radius-sm: calc(var(--radius) - 4px);
+  --font-numbers: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
-
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -57,53 +56,38 @@
 }
 
 :root {
-  color-scheme: light;
-
   --radius: 0.5rem;
-
   --navy: oklch(0.24 0.05 262);
   --gold: oklch(0.74 0.09 80);
   --gold-foreground: oklch(0.22 0.04 262);
   --ivory: oklch(0.975 0.012 85);
-
   --background: oklch(0.982 0.008 85);
   --foreground: oklch(0.22 0.04 262);
-
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.04 262);
-
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.04 262);
-
   --primary: oklch(0.26 0.055 262);
   --primary-foreground: oklch(0.975 0.012 85);
-
   --secondary: oklch(0.955 0.014 85);
   --secondary-foreground: oklch(0.26 0.055 262);
-
   --muted: oklch(0.96 0.01 85);
   --muted-foreground: oklch(0.5 0.025 262);
-
   --accent: oklch(0.94 0.03 82);
   --accent-foreground: oklch(0.3 0.05 70);
-
   --destructive: oklch(0.56 0.19 25);
   --destructive-foreground: oklch(0.985 0 0);
-
   --success: oklch(0.58 0.11 158);
   --warning: oklch(0.72 0.14 70);
   --info: oklch(0.56 0.1 245);
-
   --border: oklch(0.91 0.014 85);
   --input: oklch(0.89 0.016 85);
   --ring: oklch(0.74 0.09 80);
-
   --chart-1: oklch(0.26 0.055 262);
   --chart-2: oklch(0.74 0.09 80);
   --chart-3: oklch(0.58 0.11 158);
   --chart-4: oklch(0.56 0.1 245);
   --chart-5: oklch(0.65 0.05 30);
-
   --sidebar: oklch(0.22 0.05 262);
   --sidebar-foreground: oklch(0.88 0.015 85);
   --sidebar-primary: oklch(0.74 0.09 80);
@@ -112,56 +96,42 @@
   --sidebar-accent-foreground: oklch(0.97 0.012 85);
   --sidebar-border: oklch(0.32 0.04 262);
   --sidebar-ring: oklch(0.74 0.09 80);
-
   --shadow-card: 0 1px 2px oklch(0.22 0.04 262 / 4%), 0 8px 24px -12px oklch(0.22 0.04 262 / 12%);
-
   --shadow-elevated: 0 24px 48px -24px oklch(0.22 0.04 262 / 28%);
 }
 
 .dark {
   color-scheme: dark;
-
   --background: oklch(0.17 0.03 262);
   --foreground: oklch(0.95 0.012 85);
-
   --card: oklch(0.21 0.035 262);
   --card-foreground: oklch(0.95 0.012 85);
-
   --popover: oklch(0.22 0.035 262);
   --popover-foreground: oklch(0.95 0.012 85);
-
   --primary: oklch(0.78 0.09 80);
   --primary-foreground: oklch(0.18 0.03 262);
-
   --secondary: oklch(0.26 0.035 262);
   --secondary-foreground: oklch(0.95 0.012 85);
-
   --muted: oklch(0.25 0.03 262);
   --muted-foreground: oklch(0.7 0.02 262);
-
   --accent: oklch(0.3 0.04 75);
   --accent-foreground: oklch(0.9 0.06 82);
-
   --destructive: oklch(0.66 0.18 22);
   --success: oklch(0.7 0.12 158);
   --warning: oklch(0.78 0.13 75);
   --info: oklch(0.7 0.1 245);
-
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
   --ring: oklch(0.78 0.09 80);
-
   --chart-1: oklch(0.78 0.09 80);
   --chart-2: oklch(0.7 0.1 245);
   --chart-3: oklch(0.7 0.12 158);
   --chart-4: oklch(0.65 0.08 300);
   --chart-5: oklch(0.7 0.06 30);
-
   --sidebar: oklch(0.14 0.03 262);
   --sidebar-foreground: oklch(0.85 0.015 85);
   --sidebar-accent: oklch(0.22 0.04 262);
   --sidebar-border: oklch(1 0 0 / 8%);
-
   --shadow-card: 0 1px 2px oklch(0 0 0 / 30%), 0 8px 24px -12px oklch(0 0 0 / 50%);
 }
 
@@ -171,186 +141,63 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+@utility font-numbers {
+  font-family: var(--font-numbers);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings:
+    "tnum" 1,
+    "lnum" 1;
+  letter-spacing: -0.01em;
+}
+
 @utility shadow-card {
   box-shadow: var(--shadow-card);
 }
-
 @utility shadow-elevated {
   box-shadow: var(--shadow-elevated);
 }
 
 @layer base {
-  *,
-  *::before,
-  *::after {
+  * {
     border-color: var(--color-border);
   }
-
   html {
-    min-height: 100%;
     font-family: var(--font-sans);
-    text-rendering: optimizeLegibility;
-    -webkit-text-size-adjust: 100%;
   }
-
   body {
-    min-height: 100vh;
-    margin: 0;
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
-
-  button,
-  input,
-  textarea,
-  select {
-    font: inherit;
-  }
-
-  button {
-    cursor: pointer;
-  }
-
-  button:disabled {
-    cursor: not-allowed;
-  }
-
-  input,
-  textarea,
-  select {
-    min-width: 0;
-  }
-
-  textarea {
-    resize: vertical;
-  }
-
-  img,
-  svg,
-  video,
-  canvas {
-    max-width: 100%;
-  }
-
-  ::selection {
-    background: color-mix(in oklab, var(--gold) 35%, transparent);
-    color: var(--foreground);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
-  [dir="rtl"] {
-    font-family: "IBM Plex Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
-  }
-
-  [dir="rtl"] body,
-  [dir="rtl"] input,
-  [dir="rtl"] textarea,
-  [dir="rtl"] select,
-  [dir="rtl"] button {
-    font-family: "IBM Plex Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
-  }
-
   [dir="rtl"] .font-display {
-    font-family: "IBM Plex Sans Arabic", sans-serif;
+    font-family: "IBM Plex Sans Arabic", serif;
     font-weight: 600;
+  }
+
+  /* Numbers stay in IBM Plex Mono in Arabic mode too: digits are Latin, and the
+     mono face has no Arabic glyphs, so Arabic text inside a .font-numbers block
+     falls back to IBM Plex Sans Arabic through the stack. */
+  [dir="rtl"] .font-numbers {
+    font-family: var(--font-numbers);
     letter-spacing: 0;
   }
-}
 
-/* -------------------------------------------------------------------------- */
-/* Direction and mixed-language helpers                                      */
-/* -------------------------------------------------------------------------- */
+  /* Every native numeric/date control renders its value in the numbers font. */
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  input[type="tel"] {
+    font-family: var(--font-numbers);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
 
-/*
- * Use these classes for values that must remain left-to-right inside Arabic:
- * email addresses, URLs, phone numbers, booking references and serial numbers.
- */
-.ltr-content {
-  direction: ltr;
-  unicode-bidi: isolate;
-  text-align: left;
-}
-
-.rtl-content {
-  direction: rtl;
-  unicode-bidi: isolate;
-  text-align: right;
-}
-
-.bidi-isolate {
-  unicode-bidi: isolate;
-}
-
-.numeric-content {
-  font-variant-numeric: tabular-nums;
-  unicode-bidi: isolate;
-}
-
-/* Use on directional icons only, never on decorative icons. */
-[dir="rtl"] [data-directional-icon="true"] {
-  transform: scaleX(-1);
-}
-
-/* Avoid mirrored logos, brand marks and charts. */
-[dir="rtl"] [data-no-mirror] {
-  transform: none !important;
-}
-
-/* Keep code, identifiers and technical values readable. */
-code,
-pre,
-kbd,
-samp,
-[data-no-translate],
-[dir="ltr"] {
-  unicode-bidi: isolate;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Scrollbars                                                                 */
-/* -------------------------------------------------------------------------- */
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Motion and accessibility                                                   */
-/* -------------------------------------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  /* Any element marked as numeric. */
+  [data-numeric] {
+    font-family: var(--font-numbers);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.01em;
   }
 }

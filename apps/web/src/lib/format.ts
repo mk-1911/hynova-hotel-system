@@ -1,136 +1,63 @@
-type SupportedLocale = "en-GB" | "ar-EG";
+/** Persist the property currency so every money() call follows Settings. */
+export const setCurrency = (code: string) => {
+  if (typeof window !== "undefined" && code) window.localStorage.setItem("hx-currency", code);
+};
 
-function getLocale(): SupportedLocale {
-  if (typeof window === "undefined") return "en-GB";
-
+export const money = (n: number, currency?: string) => {
+  const saved = typeof window !== "undefined" ? window.localStorage.getItem("hx-currency") : null;
+  const code = currency ?? saved ?? "EGP";
+  // Whole amounts stay clean; anything with cents keeps them, so a balance never
+  // displays as a rounded figure that does not match the ledger.
+  const digits = Number.isInteger(n) ? 0 : 2;
   try {
-    return window.localStorage.getItem("hx-lang") === "ar" ? "ar-EG" : "en-GB";
-  } catch {
-    return "en-GB";
-  }
-}
-
-function getCurrency(currency?: string): string {
-  if (currency) return currency;
-
-  if (typeof window !== "undefined") {
-    try {
-      return window.localStorage.getItem("hx-currency") || "EGP";
-    } catch {
-      // Use the application default.
-    }
-  }
-
-  return "EGP";
-}
-
-function validDate(value: string | Date): Date | null {
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
-  }
-
-  if (!value) return null;
-
-  // Parse date-only values as UTC to avoid the previous-day timezone bug.
-  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00.000Z` : value;
-
-  const date = new Date(normalized);
-
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-export function number(
-  value: number,
-  options?: Intl.NumberFormatOptions,
-  locale: SupportedLocale = getLocale(),
-): string {
-  if (!Number.isFinite(value)) return "—";
-
-  return new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 2,
-    ...options,
-  }).format(value);
-}
-
-export function money(
-  value: number,
-  currency?: string,
-  locale: SupportedLocale = getLocale(),
-): string {
-  if (!Number.isFinite(value)) return "—";
-
-  const code = getCurrency(currency);
-
-  try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: code,
-      maximumFractionDigits: 0,
-    }).format(value);
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(n);
   } catch {
-    return `${number(value, { maximumFractionDigits: 0 }, locale)} ${code}`;
+    return (
+      new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }).format(n) + ` ${code}`
+    );
   }
-}
+};
 
-export function shortDate(value: string | Date, locale: SupportedLocale = getLocale()): string {
-  const date = validDate(value);
+const ARABIC_MONTHS = [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
+];
 
-  if (!date) return "—";
-
-  return new Intl.DateTimeFormat(locale, {
+/** "12 Nov" in English, "12 نوفمبر" in Arabic, "—" for a missing or invalid date. */
+export const shortDate = (iso: string) => {
+  if (!iso) return "—";
+  const date = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "—";
+  const arabic = typeof document !== "undefined" && document.documentElement.lang === "ar";
+  if (arabic) return `${date.getUTCDate()} ${ARABIC_MONTHS[date.getUTCMonth()]}`;
+  return date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
-  }).format(date);
-}
-
-export function formatDate(value: string | Date, locale: SupportedLocale = getLocale()): string {
-  const date = validDate(value);
-
-  if (!date) return "—";
-
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
-
-export function dateTime(value: string | Date, locale: SupportedLocale = getLocale()): string {
-  const date = validDate(value);
-
-  if (!date) return "—";
-
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-}
-
-export function percent(
-  value: number,
-  maximumFractionDigits = 1,
-  locale: SupportedLocale = getLocale(),
-): string {
-  if (!Number.isFinite(value)) return "—";
-
-  return new Intl.NumberFormat(locale, {
-    style: "percent",
-    maximumFractionDigits,
-  }).format(value);
-}
-
-export function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0] ?? "")
+  });
+};
+export const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((p) => p[0] ?? "")
     .join("")
     .slice(0, 2)
-    .toLocaleUpperCase();
-}
+    .toUpperCase();

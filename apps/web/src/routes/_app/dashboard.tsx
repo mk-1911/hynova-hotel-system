@@ -1,4 +1,3 @@
-import { queryKeys } from "@/services/query-keys";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -39,8 +38,6 @@ import { useI18n } from "@/lib/i18n";
 import { money, shortDate, initials } from "@/lib/format";
 import { pageHead } from "@/lib/head";
 
-import { LocalizedTree } from "@/lib/arabic-ui";
-
 export const Route = createFileRoute("/_app/dashboard")({
   head: pageHead("Overview", "Hotel performance at a glance."),
   component: () => (
@@ -55,48 +52,35 @@ const tooltipStyle = {
   border: "1px solid var(--border)",
   borderRadius: 8,
   fontSize: 12,
+  fontFamily: "var(--font-numbers)",
   color: "var(--popover-foreground)",
 };
 
 function Dashboard() {
   const { user } = useSession();
-  const { lang } = useI18n();
-
-  return (
-    <LocalizedTree lang={lang}>
-      {user?.role === "manager" ? <ManagerDashboard /> : <ReceptionDashboard />}
-    </LocalizedTree>
-  );
+  return user?.role === "manager" ? <ManagerDashboard /> : <ReceptionDashboard />;
 }
 
 function ManagerDashboard() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { user } = useSession();
   const { data: s, isLoading } = useQuery({
-    queryKey: queryKeys.dashboard.forHotel(user?.hotelId),
-    queryFn: () => dashboardService.summary(),
+    queryKey: ["dashboard", user?.hotelId],
+    queryFn: dashboardService.summary,
   });
   const { data: res, isLoading: rl } = useQuery({
-    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
-    queryFn: () => reservationService.list(),
+    queryKey: ["reservations", user?.hotelId],
+    queryFn: reservationService.list,
   });
   const { data: act } = useQuery({
-    queryKey: queryKeys.activity.forHotel(user?.hotelId),
-    queryFn: () => dashboardService.activity(),
+    queryKey: ["activity", user?.hotelId],
+    queryFn: dashboardService.activity,
   });
-  const greeting =
-    new Date().getHours() < 12
-      ? t("goodMorning")
-      : new Date().getHours() < 18
-        ? t("goodAfternoon")
-        : t("goodEvening");
-  const revenueSeries = s?.revenueSeries ?? [];
-  const occupancySeries = s?.occupancySeries ?? [];
   return (
     <>
       <PageHeader
         eyebrow="Overview · Today"
-        title={`${greeting}, ${user?.name.split(" ")[0] ?? ""}`}
+        title={`${t("goodMorning")}, ${user?.name.split(" ")[0] ?? ""}`}
         description={`Here's how ${user?.hotelName ?? "your property"} is performing today.`}
         actions={
           <>
@@ -157,7 +141,7 @@ function ManagerDashboard() {
               <Skeleton className="h-full w-full" />
             ) : (
               <ResponsiveContainer>
-                <AreaChart data={revenueSeries}>
+                <AreaChart data={s?.revenueSeries ?? []}>
                   <defs>
                     <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--chart-2)" stopOpacity={0.35} />
@@ -169,13 +153,21 @@ function ManagerDashboard() {
                     dataKey="label"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    tick={{
+                      fill: "var(--muted-foreground)",
+                      fontSize: 12,
+                      fontFamily: "var(--font-numbers)",
+                    }}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
                     width={48}
-                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    tick={{
+                      fill: "var(--muted-foreground)",
+                      fontSize: 12,
+                      fontFamily: "var(--font-numbers)",
+                    }}
                     tickFormatter={(v: number) => money(v)}
                   />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => money(v)} />
@@ -203,7 +195,7 @@ function ManagerDashboard() {
               return (
                 <div key={label as string} className="bg-card p-5">
                   <I className="h-4 w-4 text-gold" />
-                  <p className="mt-3 font-display text-3xl font-semibold">
+                  <p className="mt-3 font-numbers text-3xl font-semibold">
                     {isLoading ? "—" : String(v)}
                   </p>
                   <p className="text-xs text-muted-foreground">{label as string}</p>
@@ -215,12 +207,16 @@ function ManagerDashboard() {
             <p className="mb-2 text-xs text-muted-foreground">Weekly occupancy</p>
             <div className="h-32">
               <ResponsiveContainer>
-                <BarChart data={occupancySeries}>
+                <BarChart data={s?.occupancySeries ?? []}>
                   <XAxis
                     dataKey="label"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                    tick={{
+                      fill: "var(--muted-foreground)",
+                      fontSize: 11,
+                      fontFamily: "var(--font-numbers)",
+                    }}
                   />
                   <Tooltip
                     contentStyle={tooltipStyle}
@@ -277,7 +273,7 @@ function ManagerDashboard() {
                   <p dir="ltr" className="hidden text-sm text-muted-foreground sm:block">
                     {shortDate(r.checkIn)} – {shortDate(r.checkOut)}
                   </p>
-                  <p className="hidden text-end text-sm font-medium tabular-nums sm:block">
+                  <p className="hidden text-end font-numbers text-sm font-medium sm:block">
                     {money(r.total)}
                   </p>
                   <div className="text-end">
@@ -316,23 +312,19 @@ function ReceptionDashboard() {
   const { t } = useI18n();
   const { user } = useSession();
   const { data: res = [], isLoading } = useQuery({
-    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
-    queryFn: () => reservationService.list(),
+    queryKey: ["reservations", user?.hotelId],
+    queryFn: reservationService.list,
   });
   const { data: rooms = [] } = useQuery({
-    queryKey: queryKeys.rooms.forHotel(user?.hotelId),
-    queryFn: () => roomService.list(),
+    queryKey: ["rooms", user?.hotelId],
+    queryFn: roomService.list,
   });
-  const { data: s } = useQuery({
-    queryKey: queryKeys.dashboard.forHotel(user?.hotelId),
-    queryFn: () => dashboardService.summary(),
-  });
-  // "Today" comes from the backend (hotel-local calendar date), not the browser.
-  const today = s?.asOfDate ?? "";
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const arrivals = res.filter((r) => r.checkIn === today && r.status === "confirmed");
   const departures = res.filter((r) => r.checkOut === today && r.status === "checked_in");
   const inHouse = res.filter((r) => r.status === "checked_in");
-  const byStatus = (status: string) => rooms.filter((r) => r.status === status).length;
+  const byStatus = (s: string) => rooms.filter((r) => r.status === s).length;
   return (
     <>
       <PageHeader
@@ -370,7 +362,7 @@ function ReceptionDashboard() {
         <StatCard
           label={t("todaysDepartures")}
           value={String(departures.length)}
-          hint="expected today"
+          hint="due by 12:00"
           icon={PlaneTakeoff}
           loading={isLoading}
         />
@@ -421,7 +413,7 @@ function ReceptionDashboard() {
               (s) => (
                 <div key={s} className="rounded-lg border p-4">
                   <StatusBadge status={s} />
-                  <p className="mt-3 font-display text-3xl font-semibold">{byStatus(s)}</p>
+                  <p className="mt-3 font-numbers text-3xl font-semibold">{byStatus(s)}</p>
                 </div>
               ),
             )}
@@ -484,7 +476,7 @@ function ArrivalList({
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-10 w-12 shrink-0 place-items-center rounded-md bg-secondary font-display text-lg font-semibold">
+                <span className="grid h-10 w-12 shrink-0 place-items-center rounded-md bg-secondary font-numbers text-lg font-semibold">
                   {r.roomNumber}
                 </span>
                 <div className="min-w-0">

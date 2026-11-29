@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
+
 - Frontend only: no Lovable Cloud/Supabase, no backend, no migrations — the app will connect to an existing FastAPI backend.
 - All data goes through `src/services/api.ts`; it calls `VITE_API_BASE_URL` when set and falls back to mock data (`mock-data.ts`) otherwise. Never hardcode API URLs.
 - Session (`src/lib/session.tsx`) only stores the user returned by the auth service; it is not an auth system.

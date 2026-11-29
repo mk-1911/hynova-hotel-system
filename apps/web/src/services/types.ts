@@ -29,7 +29,7 @@ export type SessionUser = {
 };
 
 export type ReservationStatus =
-  "confirmed" | "pending" | "checked_in" | "checked_out" | "cancelled" | "no_show";
+  "confirmed" | "pending" | "checked_in" | "checked_out" | "cancelled";
 export type Reservation = {
   id: string;
   code: string;
@@ -62,10 +62,10 @@ export type Room = {
   number: string;
   floor: number;
   type: string;
-  typeId?: string | undefined;
+  typeId?: string;
   status: RoomStatus;
   rate: number;
-  guestName?: string | undefined;
+  guestName?: string;
 };
 export type RoomType = {
   id: string;
@@ -76,14 +76,6 @@ export type RoomType = {
   baseRate: number;
   count: number;
   amenities: string[];
-};
-export type AvailabilityRoom = {
-  room_id: string;
-  room_number: string;
-  room_type_id: string;
-  capacity: number | string;
-  base_rate: number | string;
-  is_available: boolean;
 };
 export type InventoryItem = {
   id: string;
@@ -100,6 +92,7 @@ export type Transaction = {
   date: string;
   description: string;
   category: string;
+  categoryId?: string | null;
   method: string;
   amount: number;
   type: "income" | "expense";
@@ -111,10 +104,10 @@ export type TourPackage = {
   price: number;
   capacity: number;
   rating: number;
-  image?: string | undefined;
-  destination?: string | undefined;
-  description?: string | null | undefined;
-  isActive?: boolean | undefined;
+  image?: string;
+  destination?: string;
+  description?: string | null;
+  isActive?: boolean;
 };
 export type TourDeparture = {
   id: string;
@@ -159,187 +152,41 @@ export type DashboardSummary = {
   revenue: number;
   reservations: number;
   availableRooms: number;
-  occupiedRooms: number;
   totalRooms: number;
   arrivals: number;
   departures: number;
   inHouse: number;
   pendingCheckIns: number;
-  revenueSeries: { label: string; revenue: number }[];
+  revenueSeries: { label: string; revenue: number; target: number }[];
   occupancySeries: { label: string; occupancy: number }[];
-  asOfDate: string;
-  hotelName: string;
-  roomStatus: DashboardRoomStatusCount[];
-  upcomingArrivals: DashboardUpcomingArrival[];
-  recentReservations: DashboardRecentReservation[];
-  recentTransactions: DashboardRecentTransaction[];
-  bookingStatusDistribution: DashboardBookingDistribution[];
 };
-
-export type DashboardRoomStatusCount = {
-  status: string;
-  count: number;
-};
-
-export type DashboardUpcomingArrival = {
-  reservation_id: string;
-  booking_number: string;
-  customer_name: string;
-  check_in: string;
-  check_out: string;
-  status: "Pending" | "Confirmed";
-  room_count: number;
-  guest_count: number;
-};
-
-export type DashboardRecentReservation = {
-  reservation_id: string;
-  booking_number: string;
-  customer_name: string;
-  check_in: string;
-  check_out: string;
-  status: string;
-  room_count: number;
-  estimated_total: number | string;
-};
-
-export type DashboardRecentTransaction = {
+export type Invoice = {
   id: string;
-  transaction_type: string;
-  description: string;
-  amount: number | string;
-  currency: string;
-  transaction_date: string;
-  payment_method: string | null;
-};
-
-export type DashboardTrendPoint = {
+  number: string;
+  customerName: string;
+  customerPhone: string;
   date: string;
-  occupancy_rate: number | string;
-  occupied_rooms: number | string;
-  revenue: number | string;
-  expenses: number | string;
-};
-
-export type DashboardBookingDistribution = {
+  dueDate: string;
+  total: number;
+  paid: number;
+  balance: number;
   status: string;
-  count: number;
+  currency: string;
 };
-
-/* ---------------------------------------------------------------------------
- * Backend-aligned records. These mirror the FastAPI/Pydantic schemas and are
- * used for detail views and mutations. List views keep the lighter UI types
- * above.
- * ------------------------------------------------------------------------- */
-
-export type ReservationApiStatus =
-  "Pending" | "Confirmed" | "Checked_In" | "Checked_Out" | "Cancelled" | "No_Show";
-
-export type ReservationRoomLine = {
+export type Supplier = {
   id: string;
-  reservation_id: string;
-  room_id: string;
-  hotel_id: string;
-  room_number: string | null;
-  room_type_name: string | null;
-  room_status: string | null;
-  nightly_rate: number | string;
-  adults_count: number;
-  children_count: number;
-  created_at: string;
-};
-
-export type ReservationRecord = {
-  id: string;
-  organization_id: string;
-  hotel_id: string;
-  customer_id: string;
-  booking_number: string;
-  booking_date: string;
-  check_in: string;
-  check_out: string;
-  status: ReservationApiStatus;
-  created_by_id: string;
-  actual_check_in_at: string | null;
-  actual_check_out_at: string | null;
-  cancelled_at: string | null;
-  cancellation_reason: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-export type ReservationDetail = ReservationRecord & {
-  customer_name: string | null;
-  customer_phone: string | null;
-  customer_email: string | null;
-  rooms: ReservationRoomLine[];
-};
-
-export type RoomRackRoom = {
-  id: string;
-  hotel_id: string;
-  room_type_id: string;
-  room_number: string;
-  floor_number: number;
-  status: string;
-  room_type_name: string;
-  room_capacity: number;
-  base_rate: number | string;
-};
-
-export type RoomRackReservation = {
-  id: string;
-  booking_number: string;
-  customer_id: string;
-  customer_name: string;
-  customer_phone: string | null;
-  check_in: string;
-  check_out: string;
-  status: ReservationApiStatus;
-  room_id: string;
-  room_number: string;
-};
-
-export type RoomRack = {
-  rooms: RoomRackRoom[];
-  reservations: RoomRackReservation[];
-};
-
-export type CustomerRecord = {
-  id: string;
-  organization_id: string;
-  full_name: string;
-  email: string | null;
-  phone: string;
-  nationality: string | null;
-  passport_number: string | null;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-  stays: number;
-  last_stay: string | null;
-  lifetime_spend: number | string;
-};
-
-export type RoomRecord = {
-  id: string;
-  hotel_id: string;
-  room_type_id: string;
-  room_number: string;
-  floor_number: number;
-  status: string;
-  created_at: string;
-  updated_at: string;
-};
-
-export type RoomTypeRecord = {
-  id: string;
-  hotel_id: string;
   name: string;
-  capacity: number;
-  base_rate: number | string;
-  description: string | null;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
+  code: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  address: string;
+  active: boolean;
+};
+export type InvoiceLine = {
+  description: string;
+  quantity: number;
+  unit_price: number;
+  discount_amount?: number;
+  tax_rate?: number;
 };
