@@ -1,99 +1,150 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { AuthLayout } from "@/components/app/auth-layout";
+import { Field, FormError } from "@/components/app/form-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { authService, staffService } from "@/services/api";
-import { Logo } from "@/components/app/logo";
+import { errorMessage } from "@/services/http";
+import { useI18n } from "@/lib/i18n";
+import { LocalizedTree } from "@/lib/arabic-ui";
+import { pageHead } from "@/lib/head";
 
-export const Route = createFileRoute("/accept-invite")({ component: AcceptInvite });
+export const Route = createFileRoute("/accept-invite")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    token: typeof search["token"] === "string" ? search["token"] : "",
+  }),
+  head: pageHead("Accept invitation", "Join your Hotelix team."),
+  component: AcceptInvite,
+});
+
 function AcceptInvite() {
+  const { token } = Route.useSearch();
+  const { lang, tx } = useI18n();
   const navigate = useNavigate();
-  const token =
-    typeof window !== "undefined"
-      ? (new URLSearchParams(window.location.search).get("token") ?? "")
-      : "";
-  const [form, setForm] = useState({ username: "", first_name: "", last_name: "", password: "" });
-  const [saving, setSaving] = useState(false);
-  const change = (key: keyof typeof form, value: string) =>
-    setForm((old) => ({ ...old, [key]: value }));
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const schema = z
+    .object({
+      first_name: z.string().trim().min(1).max(125),
+      last_name: z.string().trim().min(1).max(125),
+      username: z
+        .string()
+        .trim()
+        .min(3)
+        .max(100)
+        .regex(
+          /^[A-Za-z0-9_.-]+$/,
+          lang === "ar"
+            ? "استخدم الحروف والأرقام والنقاط والشرطات والشرطة السفلية فقط"
+            : "Use letters, numbers, periods, underscores or hyphens",
+        ),
+      password: z
+        .string()
+        .min(12, lang === "ar" ? "استخدم 12 حرفاً على الأقل" : "Use at least 12 characters")
+        .max(128),
+      confirm: z.string(),
+    })
+    .refine((data) => data.password === data.confirm, {
+      path: ["confirm"],
+      message: lang === "ar" ? "كلمتا المرور غير متطابقتين" : "Passwords don't match",
+    });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { first_name: "", last_name: "", username: "", password: "", confirm: "" },
+  });
+
+  const onSubmit = handleSubmit(async ({ confirm: _confirm, ...payload }) => {
+    setError(null);
+
     try {
-      await staffService.accept({ token, ...form });
-      toast.success("Your Hotelix account is ready. Sign in to continue.");
+      await staffService.accept({ token, ...payload });
+      toast.success(tx("Your Hotelix account is ready. Sign in to continue."));
       await navigate({ to: "/login" });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not accept invitation");
-    } finally {
-      setSaving(false);
+    } catch (cause) {
+      setError(errorMessage(cause, tx("Could not accept invitation")));
     }
-  };
+  });
+
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 py-10">
-      <form
-        onSubmit={submit}
-        className="w-full max-w-md space-y-5 rounded-2xl border bg-card p-7 shadow-xl"
+    <LocalizedTree lang={lang}>
+      <AuthLayout
+        title={tx("Join your Hotelix team")}
+        subtitle={tx("Create your staff login to accept this invitation.")}
+        footer={
+          <Link to="/login" className="hover:underline">
+            {tx("Back to sign in")}
+          </Link>
+        }
       >
-        <Logo />
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Join your Hotelix team</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Create your staff login to accept this invitation.
-          </p>
-        </div>
         {!token ? (
-          <p className="text-sm text-destructive">
-            Invitation token is missing. Open the complete link from your invitation email.
-          </p>
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/25 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
+          >
+            {tx("Invitation token is missing. Open the complete link from your invitation email.")}
+          </div>
         ) : (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label>First name</Label>
-                <Input
-                  required
-                  value={form.first_name}
-                  onChange={(e) => change("first_name", e.target.value)}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>Last name</Label>
-                <Input
-                  required
-                  value={form.last_name}
-                  onChange={(e) => change("last_name", e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <Label>Username</Label>
-              <Input
-                required
-                minLength={3}
-                value={form.username}
-                onChange={(e) => change("username", e.target.value)}
+          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+            <FormError message={error} />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label={tx("First name")}
+                autoComplete="given-name"
+                {...register("first_name")}
+                error={errors.first_name?.message}
+              />
+
+              <Field
+                label={tx("Last name")}
+                autoComplete="family-name"
+                {...register("last_name")}
+                error={errors.last_name?.message}
               />
             </div>
-            <div className="space-y-1">
-              <Label>Password</Label>
-              <Input
-                required
-                type="password"
-                minLength={12}
-                value={form.password}
-                onChange={(e) => change("password", e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">At least 12 characters.</p>
-            </div>
-            <Button className="w-full" type="submit" disabled={saving}>
-              {saving ? "Creating account…" : "Accept invitation"}
+
+            <Field
+              label={tx("Username")}
+              autoComplete="username"
+              dir="ltr"
+              {...register("username")}
+              error={errors.username?.message}
+            />
+
+            <Field
+              label={tx("Password")}
+              type="password"
+              autoComplete="new-password"
+              hint={tx("At least 12 characters")}
+              {...register("password")}
+              error={errors.password?.message}
+            />
+
+            <Field
+              label={tx("Confirm password")}
+              type="password"
+              autoComplete="new-password"
+              {...register("confirm")}
+              error={errors.confirm?.message}
+            />
+
+            <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {tx("Accept invitation")}
             </Button>
-          </>
+          </form>
         )}
-      </form>
-    </main>
+      </AuthLayout>
+    </LocalizedTree>
   );
 }

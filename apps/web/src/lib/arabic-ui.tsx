@@ -103,6 +103,21 @@ const ARABIC_UI: Record<string, string> = {
   "Profile & security": "الملف الشخصي والأمان",
   "Manage your identity, sign-in details and active devices.":
     "إدارة هويتك وبيانات تسجيل الدخول والأجهزة النشطة.",
+  "Your session expired. Sign in again to continue.":
+    "انتهت صلاحية الجلسة. سجّل الدخول مرة أخرى للمتابعة.",
+  "Expires in": "ينتهي في",
+  "This code has expired. Sign in again to request a new one.":
+    "انتهت صلاحية الرمز. سجّل الدخول مرة أخرى واطلب رمزًا جديدًا.",
+  "Six-digit verification code": "رمز تحقق مكوّن من 6 أرقام",
+  "Workspace created": "تم إنشاء مساحة العمل",
+  "Your organization and first property are ready.": "تم إنشاء المؤسسة الخاصة بك وممتلكها.",
+  "Use this email to sign in and receive a one-time verification code.":
+    "استخدم هذا البريد الإلكتروني لتسجيل الدخول واستلام رمز تحقق لمرة واحدة.",
+  "Your Hotelix workspace is ready.": "فريق عملك جاهز.",
+  "We sent a 6-digit code to the account email for":
+    "أرسل لك رمز تحقق مكوّن من 6 أرقام إلى بريد حسابك",
+  "Verification failed": "فشل التحقق",
+  "Sign in failed": "فشل تسجيل الدخول",
 
   // Property settings
   "Property name": "اسم المنشأة",

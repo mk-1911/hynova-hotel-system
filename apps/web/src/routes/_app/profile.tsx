@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { authService } from "@/services/api";
+import { errorMessage } from "@/services/http";
 import { useSession } from "@/lib/session";
 import { initials } from "@/lib/format";
 import { pageHead } from "@/lib/head";
@@ -70,7 +71,7 @@ function ProfilePage() {
     try {
       setSessions(await authService.sessions());
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tx("Could not load sessions"));
+      toast.error(errorMessage(error, tx("Could not load sessions")));
     } finally {
       setSessionLoading(false);
     }
@@ -98,7 +99,7 @@ function ProfilePage() {
       setUser(updated);
       toast.success(tx("Personal details updated"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tx("Could not update profile"));
+      toast.error(errorMessage(error, tx("Could not update profile")));
     } finally {
       setSaving(false);
     }
@@ -136,7 +137,7 @@ function ProfilePage() {
 
       await refreshSessions();
     } catch (error) {
-      setPasswordError(error instanceof Error ? error.message : tx("Could not change password"));
+      setPasswordError(errorMessage(error, tx("Could not change password")));
     } finally {
       setSaving(false);
     }
@@ -176,7 +177,7 @@ function ProfilePage() {
         `${tx("Verification code sent to")} ${kind === "email" ? newValue : user.email}`,
       );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tx("Could not request account change"));
+      toast.error(errorMessage(error, tx("Could not request account change")));
     } finally {
       setSaving(false);
     }
@@ -205,7 +206,7 @@ function ProfilePage() {
 
       await refreshSessions();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tx("Verification failed"));
+      toast.error(errorMessage(error, tx("Verification failed")));
     } finally {
       setVerifying(false);
     }
@@ -228,7 +229,7 @@ function ProfilePage() {
       setUser(await authService.uploadAvatar(file));
       toast.success(tx("Profile photo updated"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tx("Could not upload photo"));
+      toast.error(errorMessage(error, tx("Could not upload photo")));
     } finally {
       setSaving(false);
 
@@ -245,7 +246,7 @@ function ProfilePage() {
       setUser(await authService.deleteAvatar());
       toast.success(tx("Profile photo removed"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tx("Could not remove photo"));
+      toast.error(errorMessage(error, tx("Could not remove photo")));
     } finally {
       setSaving(false);
     }
@@ -266,7 +267,7 @@ function ProfilePage() {
       toast.success(tx("Session revoked"));
       await refreshSessions();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tx("Could not revoke session"));
+      toast.error(errorMessage(error, tx("Could not revoke session")));
     }
   };
 
@@ -586,15 +587,23 @@ function ProfilePage() {
             </Panel>
 
             {pending && (
-              <Panel title={`Verify ${pending.kind} change`}>
+              <Panel
+                title={
+                  pending.kind === "email"
+                    ? tx("Verify email change")
+                    : pending.kind === "username"
+                      ? tx("Verify username change")
+                      : tx("Verify phone change")
+                }
+              >
                 <p className="px-5 pt-4 text-xs text-muted-foreground">
                   Enter the 6-digit code sent to{" "}
                   {pending.kind === "email" ? pending.newValue : user.email}.
                 </p>
 
                 <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <InputOTP maxLength={6} value={otp} onChange={setOtp} dir="ltr">
-                    <InputOTPGroup>
+                  <InputOTP maxLength={6} value={otp} onChange={setOtp} dir="ltr" autoFocus>
+                    <InputOTPGroup aria-label={tx("Six-digit verification code")}>
                       {Array.from({ length: 6 }, (_, index) => (
                         <InputOTPSlot key={index} index={index} />
                       ))}

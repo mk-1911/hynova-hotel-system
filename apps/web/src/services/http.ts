@@ -47,6 +47,21 @@ export function isServerError(error: unknown): boolean {
   return isApiError(error) && error.status >= 500;
 }
 
+/**
+ * Fired when an authenticated request is rejected because the session cookie is
+ * no longer valid. Credential submissions are excluded: a wrong password or a
+ * wrong OTP is also a 401 but must never tear down an existing session.
+ */
+export const UNAUTHORIZED_EVENT = "hotelix:unauthorized";
+
+function notifyUnauthorized(status: number, method: string) {
+  if (status !== 401) return;
+  if (method.toUpperCase() === "POST") return;
+  if (typeof window === "undefined") return;
+
+  window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
+}
+
 /** A value that can appear in a query string. `null`/`undefined`/"" are dropped. */
 export type QueryValue = string | number | boolean | null | undefined;
 
@@ -165,6 +180,8 @@ export async function http<T>(path: string, init: RequestInit = {}): Promise<T> 
     } catch {
       /* non-JSON error body */
     }
+
+    notifyUnauthorized(response.status, init.method ?? "GET");
 
     throw new ApiError(response.status, message, payload);
   }
