@@ -59,37 +59,76 @@ type ApiUser = {
  * `number | string` and narrowed with `Number()` at the mapping boundary.
  */
 type DashboardMetrics = {
-  occupancy_rate: number | string;
-  revenue_this_month: number | string;
-  upcoming_reservations_count: number | string;
-  available_rooms: number | string;
   total_rooms: number | string;
+  available_rooms: number | string;
+  occupied_rooms: number | string;
+  reserved_rooms: number | string;
+  cleaning_rooms: number | string;
+  maintenance_rooms: number | string;
+  out_of_service_rooms: number | string;
+  operational_rooms: number | string;
+  occupancy_rate: number | string;
   arrivals_today: number | string;
   departures_today: number | string;
   in_house_guests: number | string;
+  upcoming_reservations_count: number | string;
+  revenue_today: number | string;
+  revenue_this_month: number | string;
+  expenses_this_month: number | string;
+  outstanding_balances: number | string;
+  low_stock_count: number | string;
 };
 type OccupancyTrendPoint = {
   date: string;
-  revenue: number | string;
   occupancy_rate: number | string;
+  occupied_rooms: number | string;
+  revenue: number | string;
+  expenses: number | string;
 };
 type DashboardRecentReservation = {
   reservation_id: string;
-  customer_name: string;
   booking_number: string;
+  customer_name: string;
   check_in: string;
+  check_out: string;
+  status: string;
+  room_count: number;
+  estimated_total: number | string;
 };
 type DashboardRecentTransaction = {
   id: string;
   transaction_type: string;
   description: string;
+  amount: number | string;
+  currency: string;
   transaction_date: string;
+  payment_method: string | null;
 };
+type DashboardUpcomingArrival = {
+  reservation_id: string;
+  booking_number: string;
+  customer_name: string;
+  check_in: string;
+  check_out: string;
+  status: "Pending" | "Confirmed";
+  room_count: number;
+  guest_count: number;
+};
+type DashboardRoomStatus = { status: string; count: number };
+type DashboardBookingDistribution = { status: string; count: number };
 type DashboardResponse = {
+  hotel_id?: string;
+  hotel_name?: string;
+  as_of_date?: string;
+  date_from?: string;
+  date_to?: string;
   metrics: DashboardMetrics;
-  occupancy_trends?: OccupancyTrendPoint[];
+  room_status?: DashboardRoomStatus[];
+  upcoming_arrivals?: DashboardUpcomingArrival[];
   recent_reservations?: DashboardRecentReservation[];
   recent_transactions?: DashboardRecentTransaction[];
+  occupancy_trends?: OccupancyTrendPoint[];
+  booking_status_distribution?: DashboardBookingDistribution[];
 };
 
 type ReservationRow = {
@@ -554,36 +593,54 @@ export const dashboardService = {
           revenue: 486250,
           reservations: m.reservations.length,
           availableRooms: m.rooms.filter((room) => room.status === "available").length,
+          occupiedRooms: occupied,
           totalRooms: m.rooms.length,
           arrivals: 12,
           departures: 14,
           inHouse: occupied,
           pendingCheckIns: 9,
-          revenueSeries: months.map((label) => ({ label, revenue: 0, target: 0 })),
+          revenueSeries: months.map((label) => ({ label, revenue: 0 })),
           occupancySeries: days.map((label) => ({ label, occupancy: 0 })),
+          asOfDate: new Date().toISOString().slice(0, 10),
+          hotelName: "Demo Hotel",
+          roomStatus: [],
+          upcomingArrivals: [],
+          recentReservations: [],
+          recentTransactions: [],
+          bookingStatusDistribution: [],
         };
       });
     const raw = await http<DashboardResponse>(hotelPath("/dashboard"));
     const metrics = raw.metrics;
+    const trends = raw.occupancy_trends ?? [];
+    const asOfDate = raw.as_of_date ?? new Date().toISOString().slice(0, 10);
+    const today = String(asOfDate).slice(0, 10);
     return {
       occupancy: Number(metrics.occupancy_rate),
       revenue: Number(metrics.revenue_this_month),
       reservations: Number(metrics.upcoming_reservations_count),
       availableRooms: Number(metrics.available_rooms),
+      occupiedRooms: Number(metrics.occupied_rooms),
       totalRooms: Number(metrics.total_rooms),
       arrivals: Number(metrics.arrivals_today),
       departures: Number(metrics.departures_today),
       inHouse: Number(metrics.in_house_guests),
       pendingCheckIns: Number(metrics.arrivals_today),
-      revenueSeries: (raw.occupancy_trends ?? []).map((point) => ({
+      revenueSeries: trends.map((point) => ({
         label: String(point.date),
         revenue: Number(point.revenue),
-        target: 0,
       })),
-      occupancySeries: (raw.occupancy_trends ?? []).map((point) => ({
+      occupancySeries: trends.map((point) => ({
         label: String(point.date),
         occupancy: Number(point.occupancy_rate),
       })),
+      asOfDate: today,
+      hotelName: raw.hotel_name ?? "",
+      roomStatus: raw.room_status ?? [],
+      upcomingArrivals: raw.upcoming_arrivals ?? [],
+      recentReservations: raw.recent_reservations ?? [],
+      recentTransactions: raw.recent_transactions ?? [],
+      bookingStatusDistribution: raw.booking_status_distribution ?? [],
     };
   },
   activity: async () => {

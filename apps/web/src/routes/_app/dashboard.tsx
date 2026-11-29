@@ -70,7 +70,7 @@ function Dashboard() {
 }
 
 function ManagerDashboard() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useSession();
   const { data: s, isLoading } = useQuery({
     queryKey: queryKeys.dashboard.forHotel(user?.hotelId),
@@ -84,11 +84,19 @@ function ManagerDashboard() {
     queryKey: queryKeys.activity.forHotel(user?.hotelId),
     queryFn: () => dashboardService.activity(),
   });
+  const greeting =
+    new Date().getHours() < 12
+      ? t("goodMorning")
+      : new Date().getHours() < 18
+        ? t("goodAfternoon")
+        : t("goodEvening");
+  const revenueSeries = s?.revenueSeries ?? [];
+  const occupancySeries = s?.occupancySeries ?? [];
   return (
     <>
       <PageHeader
         eyebrow="Overview · Today"
-        title={`${t("goodMorning")}, ${user?.name.split(" ")[0] ?? ""}`}
+        title={`${greeting}, ${user?.name.split(" ")[0] ?? ""}`}
         description={`Here's how ${user?.hotelName ?? "your property"} is performing today.`}
         actions={
           <>
@@ -149,7 +157,7 @@ function ManagerDashboard() {
               <Skeleton className="h-full w-full" />
             ) : (
               <ResponsiveContainer>
-                <AreaChart data={s?.revenueSeries ?? []}>
+                <AreaChart data={revenueSeries}>
                   <defs>
                     <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--chart-2)" stopOpacity={0.35} />
@@ -207,7 +215,7 @@ function ManagerDashboard() {
             <p className="mb-2 text-xs text-muted-foreground">Weekly occupancy</p>
             <div className="h-32">
               <ResponsiveContainer>
-                <BarChart data={s?.occupancySeries ?? []}>
+                <BarChart data={occupancySeries}>
                   <XAxis
                     dataKey="label"
                     tickLine={false}
@@ -315,12 +323,16 @@ function ReceptionDashboard() {
     queryKey: queryKeys.rooms.forHotel(user?.hotelId),
     queryFn: () => roomService.list(),
   });
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const { data: s } = useQuery({
+    queryKey: queryKeys.dashboard.forHotel(user?.hotelId),
+    queryFn: () => dashboardService.summary(),
+  });
+  // "Today" comes from the backend (hotel-local calendar date), not the browser.
+  const today = s?.asOfDate ?? "";
   const arrivals = res.filter((r) => r.checkIn === today && r.status === "confirmed");
   const departures = res.filter((r) => r.checkOut === today && r.status === "checked_in");
   const inHouse = res.filter((r) => r.status === "checked_in");
-  const byStatus = (s: string) => rooms.filter((r) => r.status === s).length;
+  const byStatus = (status: string) => rooms.filter((r) => r.status === status).length;
   return (
     <>
       <PageHeader
@@ -358,7 +370,7 @@ function ReceptionDashboard() {
         <StatCard
           label={t("todaysDepartures")}
           value={String(departures.length)}
-          hint="due by 12:00"
+          hint="expected today"
           icon={PlaneTakeoff}
           loading={isLoading}
         />

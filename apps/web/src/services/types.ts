@@ -159,13 +159,71 @@ export type DashboardSummary = {
   revenue: number;
   reservations: number;
   availableRooms: number;
+  occupiedRooms: number;
   totalRooms: number;
   arrivals: number;
   departures: number;
   inHouse: number;
   pendingCheckIns: number;
-  revenueSeries: { label: string; revenue: number; target: number }[];
+  revenueSeries: { label: string; revenue: number }[];
   occupancySeries: { label: string; occupancy: number }[];
+  asOfDate: string;
+  hotelName: string;
+  roomStatus: DashboardRoomStatusCount[];
+  upcomingArrivals: DashboardUpcomingArrival[];
+  recentReservations: DashboardRecentReservation[];
+  recentTransactions: DashboardRecentTransaction[];
+  bookingStatusDistribution: DashboardBookingDistribution[];
+};
+
+export type DashboardRoomStatusCount = {
+  status: string;
+  count: number;
+};
+
+export type DashboardUpcomingArrival = {
+  reservation_id: string;
+  booking_number: string;
+  customer_name: string;
+  check_in: string;
+  check_out: string;
+  status: "Pending" | "Confirmed";
+  room_count: number;
+  guest_count: number;
+};
+
+export type DashboardRecentReservation = {
+  reservation_id: string;
+  booking_number: string;
+  customer_name: string;
+  check_in: string;
+  check_out: string;
+  status: string;
+  room_count: number;
+  estimated_total: number | string;
+};
+
+export type DashboardRecentTransaction = {
+  id: string;
+  transaction_type: string;
+  description: string;
+  amount: number | string;
+  currency: string;
+  transaction_date: string;
+  payment_method: string | null;
+};
+
+export type DashboardTrendPoint = {
+  date: string;
+  occupancy_rate: number | string;
+  occupied_rooms: number | string;
+  revenue: number | string;
+  expenses: number | string;
+};
+
+export type DashboardBookingDistribution = {
+  status: string;
+  count: number;
 };
 
 /* ---------------------------------------------------------------------------

@@ -88,6 +88,8 @@ const en = {
 
   // Dashboard
   goodMorning: "Good morning",
+  goodAfternoon: "Good afternoon",
+  goodEvening: "Good evening",
   welcomeBack: "Welcome back",
   occupancy: "Occupancy rate",
   revenue: "Revenue",
@@ -223,6 +225,8 @@ const ar: Dictionary = {
 
   // Dashboard
   goodMorning: "صباح الخير",
+  goodAfternoon: "بعد الظهر",
+  goodEvening: "مساء الخير",
   welcomeBack: "مرحبًا بعودتك",
   occupancy: "نسبة الإشغال",
   revenue: "الإيرادات",
