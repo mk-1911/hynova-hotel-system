@@ -28,6 +28,12 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <aside className="fixed inset-y-0 start-0 z-40 hidden w-64 lg:block">
         <SidebarNav />
       </aside>
@@ -39,7 +45,7 @@ function AppLayout() {
       </Sheet>
       <div className="lg:ps-64">
         <Topbar onMenu={() => setOpen(true)} />
-        <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8 animate-in fade-in duration-300">
+        <main id="main-content" className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8 animate-in fade-in duration-300">
           <Outlet />
         </main>
       </div>
