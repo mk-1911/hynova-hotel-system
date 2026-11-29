@@ -11,11 +11,13 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
+  wide = false,
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;
+  wide?: boolean;
 }) {
   const { lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
@@ -58,7 +60,7 @@ export function AuthLayout({
             </Button>
           </div>
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10 animate-in fade-in slide-in-from-bottom-2 duration-500">
+        <div className={`mx-auto flex w-full ${wide ? "max-w-2xl" : "max-w-sm"} flex-1 flex-col justify-center py-10 animate-in fade-in slide-in-from-bottom-2 duration-500`}>
           <h1 className="font-display text-4xl font-semibold text-foreground">{title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
           <div className="mt-8">{children}</div>

@@ -3,6 +3,15 @@ import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 
 // Exact UI copy only. Dynamic guest/property data is deliberately not translated.
 const ARABIC_UI: Record<string, string> = {
   "Page not found": "الصفحة غير موجودة",
+  "Your account": "حسابك",
+  "Organization, hotel and first branch": "المؤسسة والفندق والفرع الأول",
+  "You will be the owner of this workspace": "ستكون مالك مساحة العمل هذه",
+  "Password strength": "قوة كلمة المرور",
+  "Weak": "ضعيفة",
+  "Fair": "متوسطة",
+  "Good": "جيدة",
+  "Strong": "قوية",
+  "Staff join later by invitation from Settings.": "ينضم الموظفون لاحقًا عبر دعوة من الإعدادات.",
   "Already have an account?": "لديك حساب بالفعل؟",
   "Sign in": "تسجيل الدخول",
   "New to Hotelix?": "جديد على Hotelix؟",
@@ -731,251 +740,44 @@ const ARABIC_UI: Record<string, string> = {
     "الموردون مشتركون على مستوى المؤسسة ويُستخدمون لشراء المخزون.",
   "Something went wrong on our end. You can try refreshing or head back home.":
     "حدث خطأ من جانبنا. جرّب تحديث الصفحة أو العودة إلى الرئيسية.",
-  // ---------------------------------------------------------------------------
-  // Numbers, amounts, dates and enum-style values shown in the interface
-  // ---------------------------------------------------------------------------
-  day: "يوم",
-  days: "أيام",
-  night: "ليلة",
-  nights: "ليالٍ",
-  adult: "بالغ",
-  adults: "بالغين",
-  child: "طفل",
-  children: "أطفال",
-  person: "شخص",
-  persons: "أشخاص",
-  seat: "مقعد",
-  seats: "مقاعد",
-  stay: "إقامة",
-  stays: "إقامات",
-  "Last active": "آخر نشاط",
-  "Short by": "نقص",
-  "expected today": "متوقع اليوم",
-  "awaiting arrival": "في انتظار الوصول",
-  "due by 12:00": "حتى الساعة 12:00",
-  "in house": "داخل الفندق",
-  "your property": "منشأتك",
-  Unknown: "غير معروف",
-  "Go to next page": "الصفحة التالية",
-  "Go to previous page": "الصفحة السابقة",
-  "Bank Transfer": "تحويل بنكي",
-  "Credit Card": "بطاقة ائتمان",
-  "Debit Card": "بطاقة خصم",
-  "Digital Wallet": "محفظة رقمية",
-  "Payment Gateway": "بوابة دفع",
-  Other: "أخرى",
-  "Return In": "إرجاع وارد",
-  "Return Out": "إرجاع صادر",
-  "Transfer In": "تحويل وارد",
-  "Transfer Out": "تحويل صادر",
-  "Adjustment In": "تسوية إضافة",
-  "Adjustment Out": "تسوية خصم",
-  Purchase: "شراء",
-  Sale: "بيع",
-  Damage: "تلف",
-  Loss: "فقد",
-  Consumption: "استهلاك",
-  Unread: "غير مقروء",
-  Agency: "وكالة",
-  Corporate: "شركات",
-  Direct: "مباشر",
-  Channel: "القناة",
-  System: "النظام",
-  Reservation: "حجز",
-  "The verification code is sent to the new email address. Your current email remains active until verification succeeds.":
-    "يُرسل رمز التحقق إلى عنوان البريد الجديد، ويبقى بريدك الحالي نشطًا حتى ينجح التحقق.",
-  "A one-time code is sent to your existing account email. This verifies account access, not independent phone ownership.":
-    "يُرسل رمز لمرة واحدة إلى بريد حسابك الحالي. يتحقق هذا الرمز من الوصول إلى الحساب، وليس من ملكية رقم الهاتف.",
-  "Review devices that have accessed your account. Revoking the current session signs you out on this device.":
-    "راجع الأجهزة التي دخلت إلى حسابك. إنهاء الجلسة الحالية يسجّل خروجك من هذا الجهاز.",
-  "Your account cannot manage role permissions, or this organization has no receptionist role configured. A user with the roles.manage permission must configure this section.":
-    "لا يستطيع حسابك إدارة صلاحيات الأدوار، أو لا يوجد في هذه المؤسسة دور موظف استقبال. يلزم مستخدم لديه صلاحية roles.manage لإعداد هذا القسم.",
-  // Prefixes that JSX splits into its own text node before dynamic data
-  min: "الحد الأدنى",
-  "Stock movement ·": "حركة المخزون ·",
-  Expires: "تنتهي الصلاحية",
-  "Enter the 6-digit code sent to": "أدخل رمز التحقق المكون من 6 أرقام المرسل إلى",
-  "We sent a 6-digit code to the account email for":
-    "أرسلنا رمزًا من 6 أرقام إلى البريد الإلكتروني للحساب",
-  Stock: "المخزون",
-  "your account": "حسابك",
-  "Every invoice line needs a description, a quantity above zero and a unit price":
-    "كل بند في الفاتورة يحتاج إلى وصف وكمية أكبر من صفر وسعر وحدة",
-  "No available room of this type can accommodate the selected guests for these dates.":
-    "لا توجد غرفة متاحة من هذا النوع تتسع لعدد النزلاء المحدد في هذه التواريخ.",
 };
-
-/**
- * Enum-style values the backend returns in English (statuses, movement types,
- * payment methods, channels, notification kinds). Matched case-insensitively as
- * a whole token, so ordinary dynamic data such as guest names is left alone.
- */
-const ARABIC_ENUMS: Record<string, string> = {
-  available: "متاحة",
-  occupied: "مشغولة",
-  reserved: "محجوزة",
-  cleaning: "قيد التنظيف",
-  maintenance: "صيانة",
-  out_of_service: "خارج الخدمة",
-  "out of service": "خارج الخدمة",
-  confirmed: "مؤكد",
-  pending: "قيد الانتظار",
-  checked_in: "تم تسجيل الوصول",
-  "checked in": "تم تسجيل الوصول",
-  checked_out: "تم تسجيل المغادرة",
-  "checked out": "تم تسجيل المغادرة",
-  cancelled: "ملغي",
-  canceled: "ملغي",
-  completed: "مكتمل",
-  no_show: "لم يحضر",
-  "no show": "لم يحضر",
-  rejected: "مرفوض",
-  scheduled: "مجدول",
-  boarding: "الصعود",
-  in_progress: "قيد التنفيذ",
-  "in progress": "قيد التنفيذ",
-  delayed: "متأخر",
-  active: "نشط",
-  inactive: "غير نشط",
-  vip: "كبار الشخصيات",
-  standard: "قياسي",
-  low: "منخفض",
-  ok: "متوفر",
-  income: "إيراد",
-  expense: "مصروف",
-  adjustment: "تسوية",
-  draft: "مسودة",
-  issued: "صادرة",
-  paid: "مدفوعة",
-  partially_paid: "مدفوعة جزئياً",
-  "partially paid": "مدفوعة جزئياً",
-  voided: "ملغاة",
-  stock_in: "إضافة مخزون",
-  stock_out: "صرف مخزون",
-  purchase: "شراء",
-  sale: "بيع",
-  return_in: "إرجاع وارد",
-  return_out: "إرجاع صادر",
-  transfer_in: "تحويل وارد",
-  transfer_out: "تحويل صادر",
-  adjustment_in: "تسوية إضافة",
-  adjustment_out: "تسوية خصم",
-  damage: "تلف",
-  loss: "فقد",
-  consumption: "استهلاك",
-  cash: "نقدًا",
-  bank_transfer: "تحويل بنكي",
-  credit_card: "بطاقة ائتمان",
-  debit_card: "بطاقة خصم",
-  digital_wallet: "محفظة رقمية",
-  payment_gateway: "بوابة دفع",
-  other: "أخرى",
-  guest: "نزيل",
-  guests: "نزلاء",
-  reservation: "حجز",
-  room: "غرفة",
-  tour: "جولة",
-  finance: "المالية",
-  checkin: "الوصول",
-  system: "النظام",
-  unread: "غير مقروء",
-  all: "الكل",
-  direct: "مباشر",
-  corporate: "شركات",
-  agency: "وكالة",
-  phone: "الهاتف",
-};
-
-/** Sentences whose middle is dynamic data. Order matters: most specific first. */
-const ARABIC_PATTERNS: { re: RegExp; to: (m: RegExpMatchArray) => string }[] = [
-  { re: /^(\d+) nights? · (\d+) adults?$/, to: (m) => `${m[1]} ليالٍ · ${m[2]} بالغين` },
-  { re: /^(.+) · (\d+) stays$/, to: (m) => `${m[1]} · ${m[2]} إقامات` },
-  { re: /^(\d+) stays$/, to: (m) => `${m[1]} إقامات` },
-  { re: /^(\d+) guests?$/, to: (m) => `${m[1]} نزلاء` },
-  { re: /^(\d+) rooms?$/, to: (m) => `${m[1]} غرف` },
-  { re: /^(\d+) seats$/, to: (m) => `${m[1]} مقاعد` },
-  { re: /^(\d+) days?$/, to: (m) => `${m[1]} أيام` },
-  { re: /^(\d+) adults$/, to: (m) => `${m[1]} بالغين` },
-  { re: /^(\d+) persons$/, to: (m) => `${m[1]} أشخاص` },
-  { re: /^(.+) · (\d+)\/(\d+) seats$/, to: (m) => `${m[1]} · ${m[2]}/${m[3]} مقاعد` },
-  {
-    re: /^(\d+) matching room\(s\) available for these dates$/,
-    to: (m) => `${m[1]} غرفة متاحة لهذه التواريخ`,
-  },
-  { re: /^(\d+) active inventory items$/, to: (m) => `${m[1]} صنف مخزون نشط` },
-  { re: /^Short by (.+)$/, to: (m) => `نقص ${m[1]}` },
-  { re: /^Last active (.+)$/, to: (m) => `آخر نشاط ${m[1]}` },
-  { re: /^Room (.+) status updated$/, to: (m) => `تم تحديث حالة الغرفة ${m[1]}` },
-  {
-    re: /^(.+) checked out\. Room status moved to cleaning\.$/,
-    to: (m) => `تم تسجيل مغادرة ${m[1]}. حالة الغرفة الآن قيد التنظيف.`,
-  },
-  { re: /^(.+) checked in$/, to: (m) => `تم تسجيل وصول ${m[1]}` },
-  { re: /^Verification code sent to (.+)$/, to: (m) => `تم إرسال رمز التحقق إلى ${m[1]}` },
-  { re: /^No results for [“"']?(.+?)[”"']?$/, to: (m) => `لا توجد نتائج لـ «${m[1]}»` },
-  { re: /^Here's how (.+) is performing today\.$/, to: (m) => `هكذا يسير أداء ${m[1]} اليوم.` },
-  {
-    re: /^Your arrivals, departures and rooms at (.+)\.$/,
-    to: (m) => `الوصول والمغادرة والغرف في ${m[1]}.`,
-  },
-  {
-    re: /^Balance due (.+)\. Payments are mirrored into the finance ledger\.$/,
-    to: (m) => `المبلغ المستحق ${m[1]}. تُسجل الدفعات في دفتر المالية.`,
-  },
-  {
-    re: /^(.+) · (income|expense)$/i,
-    to: (m) => `${m[1]} · ${m[2].toLowerCase() === "income" ? "إيراد" : "مصروف"}`,
-  },
-  { re: /^Expires (.+)$/, to: (m) => `تنتهي الصلاحية ${m[1]}` },
-  { re: /^No matches for (.+)$/, to: (m) => `لا توجد نتائج لـ ${m[1]}` },
-  { re: /^Floor (.+)$/, to: (m) => `الطابق ${m[1]}` },
-  { re: /^min (.+)$/, to: (m) => `الحد الأدنى ${m[1]}` },
-  { re: /^Stock movement · (.+)$/, to: (m) => `حركة المخزون · ${m[1]}` },
-  { re: /^Room (.+) status$/, to: (m) => `حالة الغرفة ${m[1]}` },
-  {
-    re: /^Enter the 6-digit code sent to (.+)$/,
-    to: (m) => `أدخل رمز التحقق المكون من 6 أرقام المرسل إلى ${m[1]}`,
-  },
-  {
-    re: /^We sent a 6-digit code to the account email for (.+)\.$/,
-    to: (m) => `أرسلنا رمزًا من 6 أرقام إلى البريد الإلكتروني للحساب ${m[1]}.`,
-  },
-  {
-    re: /^Current quantity: (.+)$/,
-    to: (m) =>
-      `الكمية الحالية: ${m[1].replace("Stock cannot be reduced below zero.", "لا يمكن خفض المخزون إلى أقل من صفر.")}`,
-  },
-  { re: /^If an account exists for (.+)$/, to: (m) => `إذا كان هناك حساب مرتبط بـ ${m[1]}` },
-  { re: /^, a reset link is on its way\.$/, to: () => "، فقد تم إرسال رابط إعادة التعيين." },
-];
 
 export function translateUI(value: string): string {
   const trimmed = value.trim();
-  if (!trimmed) return value;
-  const replace = (text: string) => value.replace(trimmed, () => text);
-
-  const exact = ARABIC_UI[trimmed];
-  if (exact) return replace(exact);
-
-  // Quoted copy, such as the sign-in page pull quote, keeps its punctuation in the DOM.
-  const unquoted = trimmed.replace(/^[“"']+/, "").replace(/[”"']+$/, "");
-  if (unquoted !== trimmed) {
-    const quoted = ARABIC_UI[unquoted];
-    if (quoted) return replace(`«${quoted}»`);
-  }
-
-  const lowered = trimmed.toLowerCase();
-  const enumHit =
-    ARABIC_ENUMS[lowered] ??
-    (lowered.includes("_") ? ARABIC_ENUMS[lowered.replaceAll("_", " ")] : undefined);
-  if (enumHit && trimmed.split(/\s+/).length <= 3) return replace(enumHit);
-
-  for (const { re, to } of ARABIC_PATTERNS) {
-    const match = trimmed.match(re);
-    if (match) return replace(to(match));
-  }
-
-  if (trimmed.endsWith(" rooms")) return replace(`${trimmed.slice(0, -6)} غرف`);
+  const translated = ARABIC_UI[trimmed];
+  if (translated) return value.replace(trimmed, translated);
+  if (trimmed.startsWith("Expires "))
+    return value.replace(trimmed, `تنتهي الصلاحية ${trimmed.slice(8)}`);
+  if (trimmed.startsWith("No matches for "))
+    return value.replace(trimmed, `لا توجد نتائج لـ ${trimmed.slice(15)}`);
+  if (trimmed.startsWith("Enter the 6-digit code sent to "))
+    return value.replace(
+      trimmed,
+      `أدخل رمز التحقق المكون من 6 أرقام المرسل إلى ${trimmed.slice(31)}`,
+    );
+  if (trimmed.startsWith("We sent a 6-digit code to the account email for "))
+    return value.replace(
+      trimmed,
+      `أرسلنا رمزًا من 6 أرقام إلى البريد الإلكتروني للحساب \u2068${trimmed.slice(48).replace(/\.$/, "")}\u2069.`,
+    );
+  if (trimmed.startsWith("Floor ")) return value.replace(trimmed, `الطابق ${trimmed.slice(6)}`);
+  if (trimmed.startsWith("min ")) return value.replace(trimmed, `الحد الأدنى ${trimmed.slice(4)}`);
+  if (trimmed.startsWith("Stock movement · "))
+    return value.replace(trimmed, `حركة المخزون · ${trimmed.slice(17)}`);
+  if (trimmed.startsWith("Room ") && trimmed.endsWith(" status"))
+    return value.replace(trimmed, `حالة الغرفة ${trimmed.slice(5, -7)}`);
+  if (trimmed.startsWith("Current quantity: "))
+    return value.replace(
+      trimmed,
+      trimmed
+        .replace("Current quantity:", "الكمية الحالية:")
+        .replace("Stock cannot be reduced below zero.", "لا يمكن خفض المخزون إلى أقل من صفر."),
+    );
+  if (trimmed.endsWith(" rooms")) return value.replace(trimmed, `${trimmed.slice(0, -6)} غرف`);
+  if (trimmed.startsWith("If an account exists for "))
+    return value.replace(trimmed, `إذا كان هناك حساب مرتبط بـ ${trimmed.slice(25)}`);
+  if (trimmed.startsWith(", a reset link is on its way."))
+    return value.replace(trimmed, "، فقد تم إرسال رابط إعادة التعيين.");
   return value;
 }
 

@@ -2,8 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Building2, Loader2, UserRound } from "lucide-react";
 import { AuthLayout } from "@/components/app/auth-layout";
 import { Field, FormError } from "@/components/app/form-field";
 import { Button } from "@/components/ui/button";
@@ -46,8 +46,10 @@ function Register() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
+  const strength = passwordStrength(watch("password") ?? "");
   const onSubmit = handleSubmit(async ({ confirm: _confirm, ...payload }) => {
     setError(null);
     try {
@@ -59,6 +61,7 @@ function Register() {
   });
   return (
     <AuthLayout
+      wide
       title="Create your workspace"
       subtitle="Register your organization and first property in Hotelix."
       footer={
@@ -70,9 +73,14 @@ function Register() {
         </>
       }
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form onSubmit={onSubmit} className="space-y-6" noValidate>
         <FormError message={error} />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <Section
+          icon={<Building2 className="h-4 w-4" />}
+          number="1"
+          title="Your property"
+          description="Organization, hotel and first branch"
+        >
           <Field
             label="Organization name"
             {...register("organization_name")}
@@ -94,6 +102,13 @@ function Register() {
             {...register("branch_name")}
             error={errors.branch_name?.message}
           />
+        </Section>
+        <Section
+          icon={<UserRound className="h-4 w-4" />}
+          number="2"
+          title="Your account"
+          description="You will be the owner of this workspace"
+        >
           <Field
             label="First name"
             autoComplete="given-name"
@@ -106,39 +121,103 @@ function Register() {
             {...register("last_name")}
             error={errors.last_name?.message}
           />
-        </div>
-        <Field
-          label="Username"
-          autoComplete="username"
-          {...register("username")}
-          error={errors.username?.message}
-        />
-        <Field
-          label="Work email"
-          type="email"
-          autoComplete="email"
-          {...register("email")}
-          error={errors.email?.message}
-        />
-        <Field
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          hint="At least 12 characters"
-          {...register("password")}
-          error={errors.password?.message}
-        />
-        <Field
-          label="Confirm password"
-          type="password"
-          autoComplete="new-password"
-          {...register("confirm")}
-          error={errors.confirm?.message}
-        />
-        <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+          <Field
+            label="Username"
+            autoComplete="username"
+            {...register("username")}
+            error={errors.username?.message}
+          />
+          <Field
+            label="Work email"
+            type="email"
+            autoComplete="email"
+            {...register("email")}
+            error={errors.email?.message}
+          />
+          <div className="space-y-2">
+            <Field
+              label="Password"
+              type="password"
+              autoComplete="new-password"
+              hint="At least 12 characters"
+              {...register("password")}
+              error={errors.password?.message}
+            />
+            <div className="flex items-center gap-2" aria-label="Password strength">
+              <div className="flex flex-1 gap-1">
+                {[1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={`h-1.5 flex-1 rounded-full ${
+                      n <= strength.score ? strength.color : "bg-muted"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="w-16 text-end text-xs text-muted-foreground">
+                {strength.score > 0 ? strength.label : ""}
+              </span>
+            </div>
+          </div>
+          <Field
+            label="Confirm password"
+            type="password"
+            autoComplete="new-password"
+            {...register("confirm")}
+            error={errors.confirm?.message}
+          />
+        </Section>
+        <Button type="submit" className="h-12 w-full text-base" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}Create Hotelix account
         </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          Staff join later by invitation from Settings.
+        </p>
       </form>
     </AuthLayout>
+  );
+}
+
+function passwordStrength(pw: string): { score: number; label: string; color: string } {
+  if (!pw) return { score: 0, label: "", color: "" };
+  let score = 0;
+  if (pw.length >= 12) score++;
+  if (pw.length >= 16) score++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+  if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+  const labels = ["Weak", "Weak", "Fair", "Good", "Strong"];
+  const colors = ["bg-destructive", "bg-destructive", "bg-warning", "bg-gold", "bg-success"];
+  return { score: Math.max(score, 1), label: labels[score]!, color: colors[score]! };
+}
+
+function Section({
+  icon,
+  number,
+  title,
+  description,
+  children,
+}: {
+  icon: ReactNode;
+  number: string;
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border bg-card p-5 shadow-card">
+      <div className="mb-5 flex items-center gap-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-gold">
+          {icon}
+        </span>
+        <div>
+          <h2 className="font-display text-xl font-semibold leading-tight text-foreground">
+            <span className="font-numbers me-2 text-sm text-muted-foreground">{number}</span>
+            {title}
+          </h2>
+          <p className="text-xs text-muted-foreground">{description}</p>
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    </section>
   );
 }
