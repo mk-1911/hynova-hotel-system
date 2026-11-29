@@ -1,8 +1,9 @@
 import { queryKeys } from "@/services/query-keys";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSession } from "@/lib/session";
 import { hasPermissionCode } from "@/lib/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { RoleGate } from "@/components/app/role-gate";
 import { PageHeader } from "@/components/app/page-header";
 import { DataTable, type Column } from "@/components/app/data-table";
@@ -11,10 +12,17 @@ import { NewReservationDialog } from "@/components/app/new-reservation-dialog";
 import { reservationService } from "@/services/api";
 import { money, shortDate } from "@/lib/format";
 import { pageHead } from "@/lib/head";
-import type { Reservation } from "@/services/types";
+import type { Reservation, ReservationApiStatus } from "@/services/types";
 
 import { useI18n } from "@/lib/i18n";
 import { LocalizedTree } from "@/lib/arabic-ui";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/_app/reservations")({
   head: pageHead("Reservations", "All bookings across channels."),
@@ -83,17 +91,45 @@ const columns: Column<Reservation>[] = [
     cell: (r) => <StatusBadge status={r.status} />,
   },
 ];
-const statusOptions = ["confirmed", "pending", "checked_in", "checked_out", "cancelled"].map(
-  (s) => ({ value: s, label: s.replace("_", " ") }),
-);
+
+const statusOptions: Array<{ value: "" | ReservationApiStatus; label: string }> = [
+  { value: "", label: "All" },
+  { value: "Pending", label: "Pending" },
+  { value: "Confirmed", label: "Confirmed" },
+  { value: "Checked_In", label: "Checked in" },
+  { value: "Checked_Out", label: "Checked out" },
+  { value: "Cancelled", label: "Cancelled" },
+  { value: "No_Show", label: "No-show" },
+];
 
 function Page() {
   const { user } = useSession();
   const { lang } = useI18n();
+  const [status, setStatus] = useState<"" | ReservationApiStatus>("");
+
   const { data, isLoading } = useQuery({
-    queryKey: queryKeys.reservations.forHotel(user?.hotelId),
-    queryFn: () => reservationService.list(),
+    queryKey: queryKeys.reservations.list(user?.hotelId, { status: status || undefined }),
+    queryFn: () => reservationService.list({ status: status || undefined }),
   });
+
+  const statusFilter = (
+    <Select
+      value={status || "all"}
+      onValueChange={(value) => setStatus(value as "" | ReservationApiStatus)}
+    >
+      <SelectTrigger className="h-10 w-[160px]" aria-label="Status">
+        <SelectValue placeholder="Status" />
+      </SelectTrigger>
+      <SelectContent>
+        {statusOptions.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
   return (
     <LocalizedTree lang={lang}>
       <>
@@ -114,17 +150,7 @@ function Page() {
           rowKey={(r) => r.id}
           searchText={(r) => `${r.code} ${r.guestName} ${r.roomNumber}`}
           searchPlaceholder="Search by code, guest or room…"
-          filters={[
-            { key: "status", label: "Status", options: statusOptions, get: (r) => r.status },
-            {
-              key: "source",
-              label: "Channel",
-              options: ["Direct", "Booking.com", "Expedia", "Corporate", "Phone", "Agency"].map(
-                (s) => ({ value: s, label: s }),
-              ),
-              get: (r) => r.source,
-            },
-          ]}
+          toolbar={<div className="flex flex-wrap items-center gap-2">{statusFilter}</div>}
           mobileCard={(r) => (
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
               <div className="min-w-0">

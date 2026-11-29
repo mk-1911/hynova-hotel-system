@@ -29,7 +29,7 @@ export type SessionUser = {
 };
 
 export type ReservationStatus =
-  "confirmed" | "pending" | "checked_in" | "checked_out" | "cancelled";
+  "confirmed" | "pending" | "checked_in" | "checked_out" | "cancelled" | "no_show";
 export type Reservation = {
   id: string;
   code: string;

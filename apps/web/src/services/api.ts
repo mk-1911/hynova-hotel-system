@@ -694,10 +694,7 @@ export const reservationService = {
       ),
       adults: 1,
       total: Number(row.estimated_total ?? 0),
-      status:
-        statusKey(row.status) === "no_show"
-          ? "cancelled"
-          : (statusKey(row.status) as Reservation["status"]),
+      status: statusKey(row.status) as Reservation["status"],
       source: "Direct",
     }));
   },
