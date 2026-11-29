@@ -86,10 +86,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Hotelix — Hotel management" },
-      { name: "description", content: "Hotelix is a premium hotel management suite for reservations, front desk, finance and guest operations." },
+      {
+        name: "description",
+        content:
+          "Hotelix is a premium hotel management suite for reservations, front desk, finance and guest operations.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Hotelix — Hotel management" },
-      { property: "og:description", content: "A premium hotel management suite for reservations, front desk, finance and guest operations." },
+      {
+        property: "og:description",
+        content:
+          "A premium hotel management suite for reservations, front desk, finance and guest operations.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -102,7 +110,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,

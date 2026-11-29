@@ -113,12 +113,9 @@
   --sidebar-border: oklch(0.32 0.04 262);
   --sidebar-ring: oklch(0.74 0.09 80);
 
-  --shadow-card:
-    0 1px 2px oklch(0.22 0.04 262 / 4%),
-    0 8px 24px -12px oklch(0.22 0.04 262 / 12%);
+  --shadow-card: 0 1px 2px oklch(0.22 0.04 262 / 4%), 0 8px 24px -12px oklch(0.22 0.04 262 / 12%);
 
-  --shadow-elevated:
-    0 24px 48px -24px oklch(0.22 0.04 262 / 28%);
+  --shadow-elevated: 0 24px 48px -24px oklch(0.22 0.04 262 / 28%);
 }
 
 .dark {
@@ -165,9 +162,7 @@
   --sidebar-accent: oklch(0.22 0.04 262);
   --sidebar-border: oklch(1 0 0 / 8%);
 
-  --shadow-card:
-    0 1px 2px oklch(0 0 0 / 30%),
-    0 8px 24px -12px oklch(0 0 0 / 50%);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 30%), 0 8px 24px -12px oklch(0 0 0 / 50%);
 }
 
 @utility font-display {
@@ -324,9 +319,7 @@ samp,
 
 * {
   scrollbar-width: thin;
-  scrollbar-color:
-    color-mix(in oklab, var(--muted-foreground) 35%, transparent)
-    transparent;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -361,4 +354,3 @@ samp,
     transition-duration: 0.01ms !important;
   }
 }
-

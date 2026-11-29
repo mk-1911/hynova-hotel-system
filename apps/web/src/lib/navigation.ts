@@ -1,6 +1,17 @@
 import {
-  LayoutDashboard, Wallet, BarChart3, CalendarCheck, Compass, Users, BedDouble, Package,
-  ConciergeBell, Settings, DoorOpen, Layers, type LucideIcon,
+  LayoutDashboard,
+  Wallet,
+  BarChart3,
+  CalendarCheck,
+  Compass,
+  Users,
+  BedDouble,
+  Package,
+  ConciergeBell,
+  Settings,
+  DoorOpen,
+  Layers,
+  type LucideIcon,
 } from "lucide-react";
 import type { TKey } from "./i18n";
 import type { Permission, Role, SessionUser } from "@/services/types";
@@ -11,7 +22,12 @@ const ITEMS = {
   overview: { key: "overview", to: "/dashboard", icon: LayoutDashboard, permission: "dashboard" },
   finance: { key: "finance", to: "/finance", icon: Wallet, permission: "finance" },
   reports: { key: "reports", to: "/reports", icon: BarChart3, permission: "reports" },
-  reservations: { key: "reservations", to: "/reservations", icon: CalendarCheck, permission: "reservations" },
+  reservations: {
+    key: "reservations",
+    to: "/reservations",
+    icon: CalendarCheck,
+    permission: "reservations",
+  },
   tours: { key: "tours", to: "/tours", icon: Compass, permission: "tours" },
   guests: { key: "guests", to: "/guests", icon: Users, permission: "guests" },
   rooms: { key: "rooms", to: "/rooms", icon: BedDouble, permission: "rooms" },
@@ -24,10 +40,32 @@ const ITEMS = {
 
 /** Role-specific order. Items with a permission are shown only when the user holds it. */
 const ORDER: Record<Role, NavItem[]> = {
-  manager: [ITEMS.overview, ITEMS.finance, ITEMS.reports, ITEMS.reservations, ITEMS.tours, ITEMS.guests,
-    ITEMS.rooms, ITEMS.roomTypes, ITEMS.inventory, ITEMS.frontDesk, ITEMS.checkInOut, ITEMS.settings],
-  receptionist: [ITEMS.overview, ITEMS.reservations, ITEMS.guests, ITEMS.rooms, ITEMS.frontDesk,
-    ITEMS.checkInOut, ITEMS.tours, ITEMS.finance, ITEMS.reports, ITEMS.settings],
+  manager: [
+    ITEMS.overview,
+    ITEMS.finance,
+    ITEMS.reports,
+    ITEMS.reservations,
+    ITEMS.tours,
+    ITEMS.guests,
+    ITEMS.rooms,
+    ITEMS.roomTypes,
+    ITEMS.inventory,
+    ITEMS.frontDesk,
+    ITEMS.checkInOut,
+    ITEMS.settings,
+  ],
+  receptionist: [
+    ITEMS.overview,
+    ITEMS.reservations,
+    ITEMS.guests,
+    ITEMS.rooms,
+    ITEMS.frontDesk,
+    ITEMS.checkInOut,
+    ITEMS.tours,
+    ITEMS.finance,
+    ITEMS.reports,
+    ITEMS.settings,
+  ],
 };
 
 export function navFor(user: SessionUser): NavItem[] {

@@ -19,14 +19,7 @@ export function LogoMark({ className }: LogoMarkProps) {
       role="img"
       aria-label="Hotelix"
     >
-      <rect
-        x="1"
-        y="1"
-        width="38"
-        height="38"
-        rx="11"
-        className="fill-gold"
-      />
+      <rect x="1" y="1" width="38" height="38" rx="11" className="fill-gold" />
 
       <path
         d="M12 11V29M28 11V29M12 20H28"
@@ -44,36 +37,20 @@ export function LogoMark({ className }: LogoMarkProps) {
         opacity="0.45"
       />
 
-      <circle
-        cx="20"
-        cy="8.5"
-        r="1.5"
-        className="fill-gold-foreground"
-      />
+      <circle cx="20" cy="8.5" r="1.5" className="fill-gold-foreground" />
     </svg>
   );
 }
 
-export function Logo({
-  className,
-  tone = "default",
-}: LogoProps) {
+export function Logo({ className, tone = "default" }: LogoProps) {
   return (
-    <div
-      className={cn(
-        "inline-flex min-w-0 items-center gap-2.5",
-        className,
-      )}
-      aria-label="Hotelix"
-    >
+    <div className={cn("inline-flex min-w-0 items-center gap-2.5", className)} aria-label="Hotelix">
       <LogoMark />
 
       <span
         className={cn(
           "font-display text-[25px] font-semibold leading-none tracking-[-0.045em]",
-          tone === "light"
-            ? "text-sidebar-accent-foreground"
-            : "text-foreground",
+          tone === "light" ? "text-sidebar-accent-foreground" : "text-foreground",
         )}
       >
         Hotelix
