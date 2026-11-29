@@ -1108,9 +1108,12 @@ export const tourService = {
       isActive: r.is_active,
     }));
   },
-  departures: async (): Promise<TourDeparture[]> => {
+  departures: async (
+    params: { dateFrom?: string; dateTo?: string } = {},
+  ): Promise<TourDeparture[]> => {
     if (USE_MOCKS) return mockOr("/tours/departures", () => m.tourDepartures);
-    const rows = await http<TourDepartureRow[]>("/tours/departures");
+    const query = buildQuery({ date_from: params.dateFrom, date_to: params.dateTo });
+    const rows = await http<TourDepartureRow[]>(`/tours/departures${query}`);
     return rows.map((r) => ({
       id: r.id,
       packageId: r.tour_package_id,
@@ -1124,9 +1127,10 @@ export const tourService = {
       status: r.status,
     }));
   },
-  bookings: async (): Promise<TourBooking[]> => {
+  bookings: async (params: { limit?: number } = {}): Promise<TourBooking[]> => {
     if (USE_MOCKS) return mockOr("/tours/bookings", () => m.tourBookings);
-    const rows = await http<TourBookingRow[]>("/tours/bookings?limit=200");
+    const query = buildQuery({ limit: params.limit });
+    const rows = await http<TourBookingRow[]>(`/tours/bookings${query}`);
     return rows.map((r) => ({
       id: r.id,
       guestName: r.guest_name,

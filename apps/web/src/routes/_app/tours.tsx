@@ -206,7 +206,7 @@ function BookingStatusAction({ booking }: { booking: TourBooking }) {
 function Page() {
   const qc = useQueryClient();
   const { user } = useSession();
-  const { lang } = useI18n();
+  const { lang, t, tx } = useI18n();
   const canManage = Boolean(user && hasPermissionCode(user, "tours.manage"));
   const [packageDraft, setPackageDraft] = useState({
     name: "",
@@ -257,15 +257,15 @@ function Page() {
     <LocalizedTree lang={lang}>
       <>
         <PageHeader
-          eyebrow="Experiences"
-          title="Tours"
-          description="Curated excursions — manage packages, scheduled departures and guest bookings."
+          eyebrow={t("experiences")}
+          title={t("tours")}
+          description={t("toursDescription")}
         />
         <Tabs defaultValue="packages">
           <TabsList className="mb-5">
-            <TabsTrigger value="packages">Packages</TabsTrigger>
-            <TabsTrigger value="departures">Departures</TabsTrigger>
-            <TabsTrigger value="bookings">Bookings</TabsTrigger>
+            <TabsTrigger value="packages">{t("tourPackages")}</TabsTrigger>
+            <TabsTrigger value="departures">{t("tourDepartures")}</TabsTrigger>
+            <TabsTrigger value="bookings">{t("tourBookings")}</TabsTrigger>
           </TabsList>
           <TabsContent value="packages">
             {canManage && (
